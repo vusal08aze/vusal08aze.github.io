@@ -122,36 +122,3 @@ export function drawPreview(canvas) {
   motion.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
 }
-export function projectIllustration(canvas, index) {
-  canvas.width = 360;
-  canvas.height = 165;
-  const c = canvas.getContext('2d');
-  const accent = ['#6db3f6', '#a47bef', '#f7a448'][index % 3];
-  place(c, 154, 115, 1.15, () => {
-    brick(c, -25, -13, -8, 97, 65, 10, accent, 5, 3);
-    if (index === 2) {
-      block(c, -6, -2, 10, 41, 23, 34, '#6091bc');
-      block(c, -13, -4, 37, 56, 26, 31, '#ccdfef');
-      c.fillStyle = '#243f57';
-      c.fillRect(-25, -52, 41, 13);
-      c.fillStyle = '#80dff2';
-      c.fillRect(-20, -48, 6, 5);
-      c.fillRect(5, -48, 6, 5);
-      block(c, 12, 4, 69, 3, 3, 9, '#38556e');
-      block(c, 9, 2, 77, 9, 7, 6, '#fcaa51');
-    } else if (index === 1) {
-      block(c, -13, -7, 6, 64, 10, 48, '#7052b5');
-      c.save();
-      c.transform(1, 0.22, 0, 1, -15, -46);
-      c.fillStyle = '#2c3652';
-      c.fillRect(0, 0, 56, 34);
-      c.fillStyle = '#e6d2ff';
-      c.font = 'bold 22px Consolas, monospace';
-      c.fillText('</>', 9, 25);
-      c.restore();
-    } else {
-      brick(c, -16, 0, 4, 42, 36, 21, '#379af0', 2, 2);
-      brick(c, 10, -12, 25, 39, 30, 18, '#e7be49', 2, 2);
-    }
-  });
-}

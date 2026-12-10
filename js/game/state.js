@@ -5,6 +5,7 @@ export class GameState {
     this.discovered = new Set();
   }
   reset(spawn) {
+    this.finished = false;
     this.collected.clear();
     this.discovered.clear();
     this.checkpoint = { ...spawn, id: 'spawn' };

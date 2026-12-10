@@ -18,8 +18,10 @@ export function setupHome() {
     .replaceChildren(parts.join(' ') + (parts.length ? ' ' : ''), element('span', last));
   document.querySelector('#footer-name').textContent = portfolio.fullName;
   document.title = portfolio.fullName + ' | VoxelFolio';
-  if (portfolio.introduction) document.querySelector('#intro').textContent = portfolio.introduction;
-  if (portfolio.profilePhoto) {
+  const intro = document.querySelector('#intro');
+  intro.hidden = !portfolio.introduction.trim();
+  intro.textContent = portfolio.introduction;
+  if (portfolio.profilePhoto.trim()) {
     const img = element('img');
     img.src = portfolio.profilePhoto;
     img.alt = portfolio.fullName;
@@ -28,10 +30,10 @@ export function setupHome() {
     portrait.title = '';
     portrait.removeAttribute('aria-label');
   }
-  if (portfolio.githubRepositoryUrl) {
+  if (portfolio.githubRepositoryUrl.trim()) {
     const repo = document.querySelector('#repo');
     repo.href = portfolio.githubRepositoryUrl;
-    repo.removeAttribute('aria-disabled');
+    repo.hidden = false;
     repo.removeAttribute('title');
   }
   level.platforms.forEach((platform, i) => {
@@ -75,7 +77,7 @@ export class Interface {
     }
     if (this.sections.textContent !== sections) this.sections.textContent = sections;
     if (this.progress.value !== state.discovered.size) this.progress.value = state.discovered.size;
-    const hidePrompt = !floor || floor.id === 'spawn';
+    const hidePrompt = !floor || floor.id === 'spawn' || floor.id === 'reward';
     if (this.prompt.hidden !== hidePrompt) this.prompt.hidden = hidePrompt;
     if (!hidePrompt && this.promptSection.textContent !== floor.title)
       this.promptSection.textContent = floor.title;

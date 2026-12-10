@@ -12,8 +12,8 @@ export const portfolio = {
   activities: [],
   projects: [
     { title: 'Project 1', description: '', images: [], contributions: [] },
-    { title: 'Project 2 — Hour of Code', description: '', images: [], contributions: [] },
-    { title: 'Project 3 — Robotics', description: '', images: [], contributions: [] },
+    { title: 'Project 2: Hour of Code', description: '', images: [], contributions: [] },
+    { title: 'Project 3: Robotics', description: '', images: [], contributions: [] },
   ],
   contact: { email: '', details: '' },
   githubProfileUrl: '',

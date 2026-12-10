@@ -4,11 +4,19 @@ A playable portfolio built with HTML, CSS, vanilla JavaScript modules and Canvas
 
 ## Play
 
+### Local preview
+
+From the repository root, with Python 3 installed, run `python -m http.server 8000 --bind 127.0.0.1` (or `py -3 -m http.server 8000 --bind 127.0.0.1` on Windows). Open `http://127.0.0.1:8000/`. Press Ctrl+C to stop the server. The browser loads JavaScript modules over HTTP.
+
 Select **Start Game**, move with **A / D**, jump with **Space**, and press **E** while standing on a checkpoint to open its portfolio section. On a touchscreen, hold a direction while tapping jump or interact. **Esc** opens settings or returns to the game. Settings also includes sound, restart and home controls.
 
 Landing sets the respawn point. Opening a section counts it as discovered. Coins and discoveries last for the current run. Restarting, starting from home or refreshing resets progress.
 
+Opening all four sections unlocks a gold finish platform beyond Personal Interests. Land on it to celebrate. Coins are optional. Starting a new run resets the reward.
+
 ## Edit the portfolio
+
+Keep unpublished fields empty in `data/portfolio.js`. The menus reserve space and omit empty entries. To display a project image, place its file in `assets/images/` and add its relative path and alt text to the project’s `images` array. The first supplied image becomes its card cover. Use `CONTENT_CHECKLIST.md` to track material still to supply.
 
 - `data/portfolio.js` holds personal content. Empty values display placeholders. Use plain strings for list entries, `{ src, alt }` for photographs or project images, and `{ label, url }` for social links.
 - Put images, audio and documents under `assets/images/`, `assets/audio/` and `assets/documents/`. Content asset paths are relative to the website root page, for example `./assets/documents/resume.pdf`.

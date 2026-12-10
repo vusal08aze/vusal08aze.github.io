@@ -1,7 +1,7 @@
 import { clamp } from './physics.js';
 export function updatePickups(player, coins, state, notify) {
   const floor = player.floor;
-  if (floor && floor.id !== 'spawn' && state.checkpoint.id !== floor.id) {
+  if (floor && floor.id !== 'spawn' && floor.id !== 'reward' && state.checkpoint.id !== floor.id) {
     state.checkpoint = {
       id: floor.id,
       x: clamp(player.x, floor.x + 8, floor.x + floor.w - player.w - 8),

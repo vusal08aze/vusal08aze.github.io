@@ -1,8 +1,6 @@
 import { portfolio as data } from '../../data/portfolio.js';
 import { element } from './interface.js';
-import { icon } from './icons.js';
 import { mapBrick } from './voxel-art.js';
-import { projectIllustration } from './scenery.js';
 import { level } from '../game/level.js';
 
 function button(text, action, primary = false) {
@@ -11,43 +9,36 @@ function button(text, action, primary = false) {
   return b;
 }
 function field(title, value) {
+  const entries = (Array.isArray(value) ? value : [value]).filter(v => v?.trim());
+  if (!entries.length) return document.createDocumentFragment();
   const box = element('section', '', 'content-box');
   box.append(element('h3', title));
-  if (Array.isArray(value) && value.length) {
+  if (Array.isArray(value)) {
     const list = element('ul');
-    value.forEach((v) => list.append(element('li', v)));
+    entries.forEach(v => list.append(element('li', v)));
     box.append(list);
-  } else {
-    box.append(element('p', typeof value === 'string' && value ? value : 'Coming soon.'));
-  }
+  } else box.append(element('p', entries[0]));
   return box;
 }
 function links(title, items) {
-  const box = field(title, '');
-  const valid = items.filter((item) => item.url);
-  if (valid.length) {
-    box.lastChild.remove();
-    const list = element('ul');
-    for (const item of valid) {
-      const link = element('a', item.label);
-      link.href = item.url;
-      const li = element('li');
-      li.append(link);
-      list.append(li);
-    }
-    box.append(list);
+  const valid = items.filter(item => item?.url?.trim() && item.label?.trim());
+  if (!valid.length) return document.createDocumentFragment();
+  const box = element('section', '', 'content-box'), list = element('ul');
+  box.append(element('h3', title), list);
+  for (const item of valid) {
+    const link = element('a', item.label), li = element('li');
+    link.href = item.url; li.append(link); list.append(li);
   }
   return box;
 }
 function gallery(title, photos) {
-  const box = field(title, '');
-  if (photos.length) box.lastChild.remove();
-  for (const photo of photos) {
-    const img = element('img');
-    img.src = photo.src;
-    img.alt = photo.alt || '';
-    img.loading = 'lazy';
-    box.append(img);
+  const valid = photos.filter(p => p?.src?.trim());
+  if (!valid.length) return document.createDocumentFragment();
+  const box = element('section', '', 'content-box');
+  box.append(element('h3', title));
+  for (const photo of valid) {
+    const image = element('img'); image.src = photo.src; image.alt = photo.alt || '';
+    box.append(image);
   }
   return box;
 }
@@ -67,7 +58,8 @@ export class Menus {
     const art = element('canvas');
     art.setAttribute('aria-hidden', 'true');
     mapBrick(art, color);
-    head.append(element('p', tag, 'menu-tag'), heading, art);
+    if (tag) head.append(element('p', tag, 'menu-tag'));
+    head.append(heading, art);
     body.append(head, this.content, this.buttons);
     this.root.replaceChildren(body);
     this.root.scrollTop = 0;
@@ -113,30 +105,14 @@ export class Menus {
       button('Return to home', this.actions.home)
     );
   }
-  section(p, index) {
-    this.page('Checkpoint ' + String(index + 1).padStart(2, '0'), p.title, p.color);
+  section(p) {
+    this.page('', p.title, p.color);
+    this.content.classList.add('portfolio-area');
     switch (p.id) {
       case 'about': {
-        const profile = element('section', '', 'content-box about-intro');
-        const slot = element('div', '', 'photo-slot');
-        if (data.profilePhoto) {
-          const img = element('img');
-          img.src = data.profilePhoto;
-          img.alt = data.fullName;
-          slot.append(img);
-        } else {
-          slot.setAttribute('role', 'img');
-          slot.setAttribute('aria-label', 'Profile photograph placeholder');
-          slot.append(icon('user'));
-        }
-        const biography = element('div');
-        biography.append(
-          element('h3', data.fullName),
-          element('p', data.biography || 'Biography coming soon.')
-        );
-        profile.append(slot, biography);
         this.content.append(
-          profile,
+          gallery('Photograph', [{src:data.profilePhoto, alt:data.fullName}]),
+          field('Biography', data.biography),
           field('Education', data.education),
           field('Qualifications', data.qualifications),
           field('Skills', data.skills),
@@ -149,15 +125,14 @@ export class Menus {
       case 'projects':
         data.projects.forEach((project, i) => {
           const card = element('button', '', 'project-card');
-          const art = element(project.images.length ? 'img' : 'canvas');
-          if (project.images.length) {
-            art.src = project.images[0].src;
-            art.alt = project.images[0].alt || '';
-          } else {
-            art.setAttribute('aria-hidden', 'true');
-            projectIllustration(art, i);
+          const cover = project.images.find(p => p?.src?.trim());
+          if (cover) {
+            const art = element('img');
+            art.src = cover.src;
+            art.alt = cover.alt || '';
+            card.append(art);
           }
-          card.append(art, element('span', project.title));
+          card.append(element('span', project.title));
           card.addEventListener('click', () => this.actions.project(i));
           this.content.append(card);
         });
@@ -190,10 +165,11 @@ export class Menus {
   project(index) {
     const project = data.projects[index];
     this.page(
-      'Projects / ' + String(index + 1).padStart(2, '0'),
+      '',
       project.title,
       level.platforms.find((p) => p.id === 'projects').color
     );
+    this.content.classList.add('portfolio-area');
     this.content.append(
       field('Project description', project.description),
       field('Individual contributions', project.contributions),

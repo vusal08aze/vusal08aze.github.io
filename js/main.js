@@ -11,8 +11,13 @@ const state = new GameState(),
   ui = new Interface(),
   sound = new Sound();
 const input = new Input(() => state.screen === 'game', interact, pause);
+const reward = document.querySelector('#reward-status');
 const engine = new Engine(document.querySelector('#world'), state, input, (event, source) => {
   if (event === 'frame') {
+    const unlocked = state.discovered.size === level.platforms.length;
+    if (reward.hidden === unlocked) reward.hidden = !unlocked;
+    const message = state.finished ? '★ Course complete!' : 'Finish platform unlocked';
+    if (unlocked && reward.textContent !== message) reward.textContent = message;
     const checkpoint = engine.renderer.lastCheckpoint;
     ui.update(
       state,
@@ -20,7 +25,10 @@ const engine = new Engine(document.querySelector('#world'), state, input, (event
       Boolean(checkpoint && engine.time - checkpoint.time < 1.6)
     );
   } else {
-    if (source) engine.renderer.effect(event, source, engine.time);
+    if (event === 'finish') {
+      reward.classList.add('celebrate');
+      engine.renderer.effect('coin', { x: engine.player.x, y: engine.player.y }, engine.time);
+    } else if (source) engine.renderer.effect(event, source, engine.time);
     if (event !== 'land') sound.play(event);
   }
 });
@@ -46,6 +54,7 @@ function home() {
 }
 function start() {
   sound.unlock();
+  reward.classList.remove('celebrate');
   engine.reset();
   resume();
 }
@@ -67,10 +76,10 @@ function section(id) {
   if (i < 0) return;
   showMenu('section');
   state.discovered.add(id);
-  menus.section(level.platforms[i], i);
+  menus.section(level.platforms[i]);
 }
 function interact() {
-  if (engine.player.floor && engine.player.floor.id !== 'spawn') {
+  if (level.platforms.includes(engine.player.floor)) {
     sound.play('open');
     section(engine.player.floor.id);
   }

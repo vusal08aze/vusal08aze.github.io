@@ -141,7 +141,7 @@ function platform(c, p, index, camera, width, tile, state, time, lastCheckpoint)
       c.restore();
     }
   }
-  const title = index ? String(index).padStart(2, '0') + '  /  ' + p.title : 'Spawn';
+  const title = p.id === 'reward' ? '★  Finish' : index ? String(index).padStart(2, '0') + '  /  ' + p.title : 'Spawn';
   c.font = 'bold 12px "Segoe UI", sans-serif';
   const tw = Math.ceil(c.measureText(title).width) + 16 + (seen ? 16 : 0);
   const sx = x - 8;

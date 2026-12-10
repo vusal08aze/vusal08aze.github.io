@@ -12,8 +12,9 @@ export class Engine {
     this.solids = [layout.floor, ...layout.platforms];
     this.coins = coinsFor(layout);
     this.renderer = new Renderer(canvas);
-    this.camera = new Camera(this.solids);
-    this.lowestFloor = Math.max(...this.solids.map((p) => p.y));
+    const bounds = layout.reward ? [...this.solids, layout.reward] : this.solids;
+    this.camera = new Camera(bounds);
+    this.lowestFloor = Math.max(...bounds.map((p) => p.y));
     this.frame = this.frame.bind(this);
     window.addEventListener('resize', () => {
       if (this.running) this.resize();
@@ -22,6 +23,7 @@ export class Engine {
   reset() {
     this.stop();
     this.state.reset(this.layout.spawn);
+    this.solids = [this.layout.floor, ...this.layout.platforms];
     this.player = new Player(this.layout.spawn);
     this.renderer.resetEffects();
     this.time = 0;
@@ -49,9 +51,15 @@ export class Engine {
   }
   update(dt) {
     this.time += dt;
+    if (this.layout?.reward && this.state.discovered.size === this.layout.platforms.length &&
+        this.solids.at(-1) !== this.layout.reward) this.solids.push(this.layout.reward);
     const airborne = !this.player.floor && this.player.vy > 80;
     if (this.player.update(this.input, this.solids, dt)) this.notify('jump');
     if (airborne && this.player.floor) this.notify('land', this.player);
+    if (this.player.floor?.id === 'reward' && !this.state.finished) {
+      this.state.finished = true;
+      this.notify('finish', this.player.floor);
+    }
     updatePickups(this.player, this.coins, this.state, this.notify);
     if (this.player.y > this.lowestFloor + tuning.fallDistance) {
       this.player.place(this.state.checkpoint);

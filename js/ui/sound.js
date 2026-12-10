@@ -1,4 +1,4 @@
-const tones = { jump: [240, 0.06], coin: [830, 0.11], checkpoint: [460, 0.12], open: [550, 0.08] };
+const tones = { finish: [660, 0.48], jump: [240, 0.06], coin: [830, 0.11], checkpoint: [460, 0.12], open: [550, 0.08] };
 export class Sound {
   constructor() {
     this.enabled = true;

@@ -31,20 +31,10 @@
           <div class="sky-stage">
             <div class="hero-horizon" aria-hidden="true"></div>
             <div class="profile">
-              <span class="player-tag"><i data-icon="gamepad"></i> Playable portfolio</span>
               <h1 id="name">Vusal <span>Muxtarov</span></h1>
               <div class="identity">
-                <div
-                  id="portrait"
-                  title="Profile photo placeholder"
-                  aria-label="Profile photo placeholder"
-                >
-                  <i data-icon="user"></i>
-                </div>
-                <div>
-                  <span class="eyebrow">Player profile</span>
-                  <p class="intro" id="intro">Personal introduction coming soon.</p>
-                </div>
+                <div id="portrait" aria-label="Profile photograph area"></div>
+                <p class="intro" id="intro" hidden></p>
               </div>
               <button id="start" class="primary"><i data-icon="play"></i>Start Game</button>
             </div>
@@ -75,7 +65,7 @@
       <footer>
         <div class="wrap bar-inner">
           <span class="footer-name"><i data-icon="block"></i><span id="footer-name"></span></span
-          ><a id="repo" aria-disabled="true" title="Repository URL coming soon"
+          ><a id="repo" hidden
             ><i data-icon="github"></i> GitHub repository <i data-icon="external"></i
           ></a>
         </div>
@@ -101,6 +91,7 @@
       <output id="checkpoint-toast" role="status" hidden
         ><i data-icon="flag"></i> Checkpoint saved</output
       >
+      <output id="reward-status" role="status" hidden></output>
       <div id="prompt" hidden>Press <kbd>E</kbd> to interact <span id="prompt-section"></span></div>
       <div class="keyboard-hint">
         <kbd>A</kbd><kbd>D</kbd> Move <kbd>Space</kbd> Jump <kbd>E</kbd> Interact
