@@ -1,242 +1,157 @@
-// A seeded landscape keeps the static preview and the playable world visually related.
-function random(seed) {
-  return () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
+import { avatar, block, brick, cloud, coinArt, place, sparkle, tree } from './voxel-art.js';
+import { level } from '../game/level.js';
+
+function flag(c, x, y, scale) {
+  place(c, x, y, scale, () => {
+    block(c, -5, -2, 0, 12, 8, 4, '#d4e6ef');
+    block(c, 0, 0, 3, 3, 3, 48, '#435a70');
+    c.fillStyle = '#ff735e';
+    c.beginPath();
+    c.moveTo(2, -48);
+    c.lineTo(36, -41);
+    c.lineTo(28, -35);
+    c.lineTo(35, -27);
+    c.lineTo(2, -34);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#fff3da';
+    c.fillRect(7, -43, 3, 7);
+  });
 }
-function polygon(ctx, points, color) {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-  ctx.closePath();
-  ctx.fill();
+function island(c) {
+  // A terraced underside, a tiled grass cap, trees and studs all share one projection.
+  block(c, 30, 25, -78, 115, 74, 28, '#9c7457');
+  block(c, 10, 14, -54, 154, 109, 30, '#b28761');
+  block(c, 0, 0, -29, 182, 134, 25, '#c89b65');
+  for (const [x, z, w, h] of [
+    [0, 112, 24, 10],
+    [35, 126, 51, 7],
+    [102, 119, 29, 15],
+    [145, 116, 22, 9],
+  ])
+    block(c, x, z, -24, w, 134 - z, h, '#b38456');
+  brick(c, -3, -2, -9, 188, 139, 12, '#7bce55', 8, 6);
 }
-export function landscape(ctx, w, h) {
-  const rand = random(1583);
-  const sky = ctx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, '#352948');
-  sky.addColorStop(0.56, '#82669c');
-  sky.addColorStop(1, '#bc96b6');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, w, h);
-  for (let i = 0; i < 88; i++) {
-    const x = Math.floor(rand() * w),
-      y = Math.floor(rand() * h * 0.65);
-    const size = rand() > 0.88 ? 2 : 1;
-    ctx.fillStyle = rand() > 0.5 ? '#c6aad5' : '#a58db7';
-    ctx.fillRect(x, y, size, size);
-    if (i % 15 === 0) {
-      ctx.fillRect(x - 2, y, 6, 1);
-      ctx.fillRect(x, y - 2, 1, 5);
-    }
-  }
-  // Low-resolution stepped moon and clouds.
-  const moonX = w * 0.76,
-    moonY = h * 0.2,
-    radius = h * 0.105;
-  for (let y = -radius; y <= radius; y += 3) {
-    const reach = Math.floor(Math.sqrt(radius * radius - y * y) / 3) * 3;
-    ctx.fillStyle = y < 0 ? '#c6a8d5' : '#bca0ce';
-    ctx.fillRect(Math.round(moonX - reach), Math.round(moonY + y), 2 * reach, 3);
-  }
-  function cloud(x, y, scale) {
-    ctx.fillStyle = '#d1afd233';
-    [
-      [0, 8, 70, 4],
-      [11, 3, 48, 5],
-      [25, 0, 22, 4],
-      [45, 12, 50, 3],
-    ].forEach(([dx, dy, cw, ch]) =>
-      ctx.fillRect(x + dx * scale, y + dy * scale, cw * scale, ch * scale)
-    );
-  }
-  cloud(w * 0.08, h * 0.23, 0.85);
-  cloud(w * 0.55, h * 0.11, 0.6);
-  cloud(w * 0.73, h * 0.27, 1);
-  cloud(w * 0.32, h * 0.4, 0.6);
-  const ranges = [
-    [0.56, 0.17, 32, '#79648e'],
-    [0.68, 0.23, 24, '#63527d'],
-    [0.84, 0.3, 16, '#4c4067'],
-    [1, 0.25, 12, '#3d3453'],
-  ];
-  for (const [base, amp, step, color] of ranges) {
-    const phase = rand() * 9;
-    for (let x = 0; x < w; x += step) {
-      const ridge = Math.abs(
-        Math.sin((x / w) * 7 + phase) * 0.64 + Math.sin((x / w) * 19 + phase) * 0.36
-      );
-      const y = Math.round(((base - amp * ridge) * h) / 4) * 4;
-      ctx.fillStyle = color;
-      ctx.fillRect(x, y, step, h - y);
-    }
-  }
-}
-function box(ctx, x, y, rx, ry, height, top, left, right) {
-  const d = rx * 0.48,
-    e = ry * 0.48;
-  polygon(
-    ctx,
-    [
-      [x - rx, y + d],
-      [x - rx + ry, y + d + e],
-      [x - rx + ry, y + d + e + height],
-      [x - rx, y + d + height],
-    ],
-    left
-  );
-  polygon(
-    ctx,
-    [
-      [x - rx + ry, y + d + e],
-      [x + ry, y + e],
-      [x + ry, y + e + height],
-      [x - rx + ry, y + d + e + height],
-    ],
-    right
-  );
-  polygon(
-    ctx,
-    [
-      [x, y],
-      [x + ry, y + e],
-      [x - rx + ry, y + d + e],
-      [x - rx, y + d],
-    ],
-    top
-  );
-}
-function island(ctx, cx, cy, n, m, seed) {
-  const rand = random(seed),
-    t = 9;
-  const green = ['#afce81', '#a6c878', '#b6d58a', '#9ebe73', '#c2dc94'];
-  const lavender = ['#655877', '#776887', '#695d80', '#82718e'];
-  const edge = (a, b) => a === 0 || b === 0 || a === n - 1 || b === m - 1;
-  for (let row = 0; row < n + m - 1; row++)
-    for (let a = 0; a < n; a++) {
-      const b = row - a;
-      if (b < 0 || b >= m || (edge(a, b) && (a + b) % 5 === 0 && rand() > 0.45)) continue;
-      const x = cx + (a - b) * t,
-        y = cy + (a + b) * t * 0.48;
-      const tiers = 2 + Math.floor(rand() * 3);
-      for (let k = tiers - 1; k >= 0; k--) {
-        box(
-          ctx,
-          x,
-          y + 6 + k * 8,
-          t,
-          t,
-          9,
-          '#887999',
-          lavender[Math.floor(rand() * 4)],
-          k % 2 ? '#514660' : '#554963'
-        );
-      }
-      box(ctx, x, y, t, t, 5, green[Math.floor(rand() * 5)], '#779359', '#617e4b');
-      if (rand() > 0.8) {
-        ctx.fillStyle = '#d1e9a5';
-        ctx.fillRect(x - 2, y + 4, 3, 1);
-      }
-    }
-}
-function pine(ctx, x, y, s) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(s, s);
-  box(ctx, 0, -12, 3, 3, 13, '#907882', '#8d7279', '#65566b');
-  [
-    [13, -24],
-    [10, -32],
-    [6, -38],
-  ].forEach(([r, top]) => box(ctx, 0, top, r, r, 10, '#8cb580', '#668e70', '#4a7260'));
-  ctx.restore();
-}
-function coin(ctx, x, y) {
-  ctx.fillStyle = '#855224';
-  ctx.fillRect(x - 4, y - 8, 8, 17);
-  ctx.fillRect(x - 6, y - 5, 12, 11);
-  ctx.fillStyle = '#ffbc45';
-  ctx.fillRect(x - 4, y - 7, 7, 14);
-  ctx.fillRect(x - 6, y - 4, 10, 8);
-  ctx.fillStyle = '#ffe185';
-  ctx.fillRect(x - 3, y - 7, 5, 2);
-  ctx.fillRect(x - 4, y - 4, 2, 8);
-  ctx.fillStyle = '#cf852e';
-  ctx.fillRect(x, y - 4, 2, 8);
-}
-function avatar(ctx, x, y) {
-  ctx.save();
-  ctx.translate(x, y);
-  // Two boots and trouser legs, lime jacket, square hands and a stepped haircut.
-  box(ctx, -6, -20, 5, 7, 15, '#4b4660', '#3d394f', '#2d2b40');
-  box(ctx, 6, -19, 5, 7, 15, '#524c65', '#454057', '#323043');
-  box(ctx, -6, -6, 6, 8, 5, '#413d50', '#282734', '#373242');
-  box(ctx, 6, -5, 6, 8, 5, '#413d50', '#282734', '#373242');
-  box(ctx, -2, -43, 11, 14, 22, '#d1eb99', '#9bb968', '#accb76');
-  box(ctx, -13, -40, 5, 6, 13, '#c7e68b', '#91ac60', '#a6c674');
-  box(ctx, -13, -26, 5, 6, 6, '#f4c695', '#c59670', '#eab885');
-  box(ctx, 12, -39, 5, 6, 13, '#d4ee9d', '#a0bf6b', '#b4d27e');
-  box(ctx, 12, -25, 5, 6, 6, '#ffd4a1', '#ca9d74', '#eab885');
-  box(ctx, 0, -66, 12, 13, 18, '#ffe0ac', '#d5aa82', '#f2c596');
-  box(ctx, 0, -70, 13, 14, 6, '#514053', '#392f40', '#453446');
-  ctx.fillStyle = '#3d3040';
-  ctx.fillRect(-12, -58, 4, 7);
-  ctx.fillRect(4, -52, 2, 3);
-  ctx.fillRect(11, -55, 2, 3);
-  ctx.fillRect(7, -47, 4, 1);
-  ctx.restore();
+function stageLayer(scale) {
+  const image = document.createElement('canvas');
+  image.width = 720 * scale;
+  image.height = 470 * scale;
+  const c = image.getContext('2d');
+  c.scale(scale, scale);
+  // Faded floating mesas establish distance behind the playable course.
+  c.save();
+  c.globalAlpha = 0.32;
+  place(c, 18, 351, 0.8, () => {
+    block(c, 8, 12, -59, 109, 64, 44, '#85babd');
+    block(c, 0, 0, -18, 132, 89, 19, '#93d7b6');
+    tree(c, 46, 12, 0.8);
+  });
+  place(c, 643, 259, 0.82, () => {
+    block(c, 0, 0, -50, 126, 75, 50, '#84babe');
+    tree(c, 31, 10, 0.7);
+    tree(c, 84, 15, 0.52);
+  });
+  c.restore();
+  const colors = level.platforms.map((p) => p.color);
+  place(c, 664, 90, 0.7, () => {
+    brick(c, 0, 0, 0, 86, 67, 18, colors[3], 4, 3);
+    flag(c, 45, 4, 0.86);
+  });
+  place(c, 562, 140, 0.78, () => brick(c, 0, 0, 0, 72, 50, 18, colors[2], 3, 2));
+  place(c, 493, 184, 0.85, () => brick(c, 0, 0, 0, 76, 59, 19, colors[1], 3, 2));
+  place(c, 445, 223, 0.88, () => brick(c, 0, 0, 0, 73, 62, 20, colors[0], 3, 2));
+  place(c, 268, 273, 1.22, () => island(c));
+  tree(c, 252, 277, 1.36);
+  tree(c, 228, 285, 0.7);
+  flag(c, 455, 300, 0.87);
+  c.fillStyle = '#386c4d42';
+  c.beginPath();
+  c.ellipse(342, 327, 51, 12, 0.12, 0, Math.PI * 2);
+  c.fill();
+  return image;
 }
 export function drawPreview(canvas) {
   const c = canvas.getContext('2d');
-  // Draw at half resolution for crisp voxel edges at every card width.
-  canvas.width = 320;
-  canvas.height = 173;
-  c.scale(0.5, 0.5);
-  landscape(c, 640, 346);
-  island(c, 604, 127, 5, 4, 82);
-  pine(c, 604, 141, 0.66);
-  island(c, 477, 136, 7, 6, 31);
-  pine(c, 495, 156, 0.85);
-  c.fillStyle = '#514156';
-  c.fillRect(455, 108, 4, 56);
-  c.fillStyle = '#e0ccd4';
-  c.fillRect(455, 108, 2, 55);
-  polygon(
-    c,
-    [
-      [459, 109],
-      [483, 109],
-      [483, 112],
-      [489, 112],
-      [483, 118],
-      [489, 124],
-      [466, 124],
-      [466, 121],
-      [459, 121],
-    ],
-    '#c1f383'
-  );
-  island(c, 319, 186, 6, 5, 345);
-  pine(c, 293, 207, 0.58);
-  island(c, 139, 215, 9, 8, 19);
-  pine(c, 103, 244, 0.8);
-  pine(c, 90, 248, 0.55);
-  avatar(c, 152, 248);
-  [
-    [223, 209],
-    [250, 195],
-    [276, 184],
-    [361, 166],
-    [389, 155],
-    [415, 148],
-  ].forEach(([x, y]) => coin(c, x, y));
-  [
-    [235, 285, 6],
-    [274, 258, 4],
-    [393, 231, 5],
-    [535, 224, 4],
-    [69, 307, 7],
-    [559, 192, 4],
-  ].forEach(([x, y, r]) => box(c, x, y, r, r, r, '#9d8aa7', '#71627d', '#594d6b'));
+  const scale = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = 720 * scale;
+  canvas.height = 470 * scale;
+  const layer = stageLayer(scale),
+    motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = 0,
+    visible = false,
+    last = -Infinity;
+  function draw(ms) {
+    const t = motion.matches ? 0 : ms / 1000;
+    if (ms - last >= 32 || motion.matches) {
+      last = ms;
+      c.setTransform(scale, 0, 0, scale, 0, 0);
+      c.clearRect(0, 0, 720, 470);
+      for (const [x, y, s] of [
+        [64, 98, 1.2],
+        [362, 54, 0.85],
+        [583, 67, 1.25],
+        [612, 230, 0.65],
+      ])
+        cloud(c, x + Math.sin(t * 0.18 + x) * 7, y, s);
+      c.drawImage(layer, 0, 0, 720, 470);
+      avatar(c, 341, 318, 3.05, { wave: true, breath: Math.sin(t * 1.7) * 0.25 });
+      for (const [i, x, y, r] of [
+        [0, 404, 208, 13],
+        [1, 427, 181, 13],
+        [2, 455, 156, 12],
+      ])
+        coinArt(c, x, y + Math.sin(t * 1.5 + i) * 2, r, 0.45 + Math.sin(t * 0.7 + i) * 0.45);
+      sparkle(c, 414, 171, 5);
+      sparkle(c, 463, 141, 4);
+      const drift = Math.sin(t * 0.9) * 3;
+      place(c, 148, 198 + drift, 0.68, () => brick(c, 0, 0, 0, 18, 16, 17, '#f4b03c', 1, 1));
+      place(c, 560, 338 - drift, 0.74, () => brick(c, 0, 0, 0, 20, 18, 17, '#549fe6', 1, 1));
+      place(c, 184, 399 + drift, 0.9, () => block(c, 0, 0, 0, 13, 13, 13, '#b39068'));
+    }
+    frame = visible && !document.hidden && !motion.matches ? requestAnimationFrame(draw) : 0;
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    last = -Infinity;
+    if (visible && !document.hidden) draw(performance.now());
+  }
+  new IntersectionObserver((entries) => {
+    visible = entries[0].isIntersecting;
+    sync();
+  }).observe(canvas);
+  motion.addEventListener('change', sync);
+  document.addEventListener('visibilitychange', sync);
+}
+export function projectIllustration(canvas, index) {
+  canvas.width = 360;
+  canvas.height = 165;
+  const c = canvas.getContext('2d');
+  const accent = ['#6db3f6', '#a47bef', '#f7a448'][index % 3];
+  place(c, 154, 115, 1.15, () => {
+    brick(c, -25, -13, -8, 97, 65, 10, accent, 5, 3);
+    if (index === 2) {
+      block(c, -6, -2, 10, 41, 23, 34, '#6091bc');
+      block(c, -13, -4, 37, 56, 26, 31, '#ccdfef');
+      c.fillStyle = '#243f57';
+      c.fillRect(-25, -52, 41, 13);
+      c.fillStyle = '#80dff2';
+      c.fillRect(-20, -48, 6, 5);
+      c.fillRect(5, -48, 6, 5);
+      block(c, 12, 4, 69, 3, 3, 9, '#38556e');
+      block(c, 9, 2, 77, 9, 7, 6, '#fcaa51');
+    } else if (index === 1) {
+      block(c, -13, -7, 6, 64, 10, 48, '#7052b5');
+      c.save();
+      c.transform(1, 0.22, 0, 1, -15, -46);
+      c.fillStyle = '#2c3652';
+      c.fillRect(0, 0, 56, 34);
+      c.fillStyle = '#e6d2ff';
+      c.font = 'bold 22px Consolas, monospace';
+      c.fillText('</>', 9, 25);
+      c.restore();
+    } else {
+      brick(c, -16, 0, 4, 42, 36, 21, '#379af0', 2, 2);
+      brick(c, 10, -12, 25, 39, 30, 18, '#e7be49', 2, 2);
+    }
+  });
 }

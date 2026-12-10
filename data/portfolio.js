@@ -9,6 +9,7 @@ export const portfolio = {
   qualifications: [],
   skills: [],
   achievements: [],
+  activities: [],
   projects: [
     { title: 'Project 1', description: '', images: [], contributions: [] },
     { title: 'Project 2 — Hour of Code', description: '', images: [], contributions: [] },

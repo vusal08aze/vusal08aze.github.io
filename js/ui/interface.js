@@ -2,6 +2,7 @@ import { portfolio } from '../../data/portfolio.js';
 import { level } from '../game/level.js';
 import { fillIcons, icon } from './icons.js';
 import { drawPreview } from './scenery.js';
+import { mapBrick } from './voxel-art.js';
 export function element(tag, content, className) {
   const node = document.createElement(tag);
   if (content) node.textContent = content;
@@ -25,6 +26,7 @@ export function setupHome() {
     const portrait = document.querySelector('#portrait');
     portrait.replaceChildren(img);
     portrait.title = '';
+    portrait.removeAttribute('aria-label');
   }
   if (portfolio.githubRepositoryUrl) {
     const repo = document.querySelector('#repo');
@@ -36,10 +38,13 @@ export function setupHome() {
     const li = element('li', '', 'map-card'),
       tile = element('span', '', 'tile-icon');
     li.style.setProperty('--accent', platform.color);
-    tile.append(icon(platform.icon));
+    const art = element('canvas');
+    art.setAttribute('aria-hidden', 'true');
+    mapBrick(art, platform.color);
+    tile.append(art);
     li.append(
       tile,
-      element('span', 'CP / ' + String(i + 1).padStart(2, '0'), 'checkpoint-number'),
+      element('span', 'Checkpoint ' + String(i + 1).padStart(2, '0'), 'checkpoint-number'),
       element('strong', platform.title)
     );
     document.querySelector('#map-list').append(li);
@@ -49,23 +54,33 @@ export function setupHome() {
 export class Interface {
   constructor() {
     this.coins = document.querySelector('#coins');
+    this.coins.addEventListener('animationend', () => this.coins.classList.remove('coin-pop'));
     this.sections = document.querySelector('#sections');
     this.progress = document.querySelector('#progress');
     this.prompt = document.querySelector('#prompt');
+    this.promptSection = document.querySelector('#prompt-section');
+    this.checkpointToast = document.querySelector('#checkpoint-toast');
     this.total = level.platforms.length;
   }
   screen(name) {
     for (const id of ['home', 'game', 'menu']) document.getElementById(id).hidden = id !== name;
     window.scrollTo(0, 0);
   }
-  update(state, floor) {
+  update(state, floor, showCheckpoint = false) {
     const coins = String(state.collected.size),
       sections = state.discovered.size + ' / ' + this.total;
-    if (this.coins.textContent !== coins) this.coins.textContent = coins;
+    if (this.coins.textContent !== coins) {
+      this.coins.textContent = coins;
+      this.coins.classList.toggle('coin-pop', state.collected.size > 0);
+    }
     if (this.sections.textContent !== sections) this.sections.textContent = sections;
     if (this.progress.value !== state.discovered.size) this.progress.value = state.discovered.size;
     const hidePrompt = !floor || floor.id === 'spawn';
     if (this.prompt.hidden !== hidePrompt) this.prompt.hidden = hidePrompt;
+    if (!hidePrompt && this.promptSection.textContent !== floor.title)
+      this.promptSection.textContent = floor.title;
+    if (this.checkpointToast.hidden === showCheckpoint)
+      this.checkpointToast.hidden = !showCheckpoint;
   }
   sound(enabled) {
     for (const b of document.querySelectorAll('.sound')) {

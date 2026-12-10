@@ -7,7 +7,7 @@ export function updatePickups(player, coins, state, notify) {
       x: clamp(player.x, floor.x + 8, floor.x + floor.w - player.w - 8),
       y: floor.y - player.h,
     };
-    notify('checkpoint');
+    notify('checkpoint', floor);
   }
   for (const coin of coins) {
     if (state.collected.has(coin.id)) continue;
@@ -15,7 +15,7 @@ export function updatePickups(player, coins, state, notify) {
     const dy = coin.y - clamp(coin.y, player.y, player.y + player.h);
     if (dx * dx + dy * dy <= 11 * 11) {
       state.collected.add(coin.id);
-      notify('coin');
+      notify('coin', coin);
     }
   }
 }

@@ -23,11 +23,12 @@ export class Engine {
     this.stop();
     this.state.reset(this.layout.spawn);
     this.player = new Player(this.layout.spawn);
+    this.renderer.resetEffects();
     this.time = 0;
   }
-  resize() {
+  resize(snap = true) {
     this.renderer.resize();
-    this.follow(0, true);
+    if (snap) this.follow(0, true);
     this.renderer.draw(this);
   }
   follow(dt, snap = false) {
@@ -38,7 +39,7 @@ export class Engine {
     this.running = true;
     this.last = null;
     this.accumulator = 0;
-    this.resize();
+    this.resize(this.time === 0);
     this.frameId = requestAnimationFrame(this.frame);
   }
   stop() {
@@ -48,7 +49,9 @@ export class Engine {
   }
   update(dt) {
     this.time += dt;
+    const airborne = !this.player.floor && this.player.vy > 80;
     if (this.player.update(this.input, this.solids, dt)) this.notify('jump');
+    if (airborne && this.player.floor) this.notify('land', this.player);
     updatePickups(this.player, this.coins, this.state, this.notify);
     if (this.player.y > this.lowestFloor + tuning.fallDistance) {
       this.player.place(this.state.checkpoint);

@@ -11,9 +11,18 @@ const state = new GameState(),
   ui = new Interface(),
   sound = new Sound();
 const input = new Input(() => state.screen === 'game', interact, pause);
-const engine = new Engine(document.querySelector('#world'), state, input, (event) => {
-  if (event === 'frame') ui.update(state, engine.player.floor);
-  else sound.play(event);
+const engine = new Engine(document.querySelector('#world'), state, input, (event, source) => {
+  if (event === 'frame') {
+    const checkpoint = engine.renderer.lastCheckpoint;
+    ui.update(
+      state,
+      engine.player.floor,
+      Boolean(checkpoint && engine.time - checkpoint.time < 1.6)
+    );
+  } else {
+    if (source) engine.renderer.effect(event, source, engine.time);
+    if (event !== 'land') sound.play(event);
+  }
 });
 const menus = new Menus({
   resume,

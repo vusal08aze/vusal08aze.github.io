@@ -1,6 +1,9 @@
 import { portfolio as data } from '../../data/portfolio.js';
 import { element } from './interface.js';
 import { icon } from './icons.js';
+import { mapBrick } from './voxel-art.js';
+import { projectIllustration } from './scenery.js';
+import { level } from '../game/level.js';
 
 function button(text, action, primary = false) {
   const b = element('button', text, primary ? 'primary' : 'secondary');
@@ -53,14 +56,19 @@ export class Menus {
     this.actions = actions;
     this.root = document.querySelector('#menu');
   }
-  page(tag, title, color) {
+  page(tag, title, color = '#419df4') {
     const body = element('div', '', 'menu-body');
-    body.style.setProperty('--accent', color || 'var(--lime)');
+    body.style.setProperty('--accent', color);
     const heading = element('h2', title);
     heading.tabIndex = -1;
     this.content = element('div', '', 'content-grid');
     this.buttons = element('div', '', 'menu-actions');
-    body.append(element('p', tag, 'menu-tag'), heading, this.content, this.buttons);
+    const head = element('header', '', 'menu-head');
+    const art = element('canvas');
+    art.setAttribute('aria-hidden', 'true');
+    mapBrick(art, color);
+    head.append(element('p', tag, 'menu-tag'), heading, art);
+    body.append(head, this.content, this.buttons);
     this.root.replaceChildren(body);
     this.root.scrollTop = 0;
     heading.focus({ preventScroll: true });
@@ -82,7 +90,10 @@ export class Menus {
     list.after(
       element('p', 'On touchscreens, hold a direction and tap jump with a second finger.')
     );
-    this.buttons.append(button('Return to home', this.actions.home, true));
+    this.buttons.append(
+      button('Start Game', this.actions.start, true),
+      button('Return to home', this.actions.home)
+    );
   }
   settings() {
     this.page('Settings', 'Game paused');
@@ -96,7 +107,7 @@ export class Menus {
     };
     refresh();
     this.buttons.append(
-      button('Resume game', this.actions.resume, true),
+      button('Return to Game', this.actions.resume, true),
       soundButton,
       button('Restart game', this.actions.start),
       button('Return to home', this.actions.home)
@@ -105,20 +116,48 @@ export class Menus {
   section(p, index) {
     this.page('Checkpoint ' + String(index + 1).padStart(2, '0'), p.title, p.color);
     switch (p.id) {
-      case 'about':
+      case 'about': {
+        const profile = element('section', '', 'content-box about-intro');
+        const slot = element('div', '', 'photo-slot');
+        if (data.profilePhoto) {
+          const img = element('img');
+          img.src = data.profilePhoto;
+          img.alt = data.fullName;
+          slot.append(img);
+        } else {
+          slot.setAttribute('role', 'img');
+          slot.setAttribute('aria-label', 'Profile photograph placeholder');
+          slot.append(icon('user'));
+        }
+        const biography = element('div');
+        biography.append(
+          element('h3', data.fullName),
+          element('p', data.biography || 'Biography coming soon.')
+        );
+        profile.append(slot, biography);
         this.content.append(
-          field('Biography', data.biography),
+          profile,
           field('Education', data.education),
           field('Qualifications', data.qualifications),
           field('Skills', data.skills),
           field('Achievements', data.achievements),
+          field('Activities', data.activities),
           links('CV / résumé', [{ label: 'View résumé', url: data.resumeUrl }])
         );
         break;
+      }
       case 'projects':
         data.projects.forEach((project, i) => {
           const card = element('button', '', 'project-card');
-          card.append(icon('code'), element('span', project.title));
+          const art = element(project.images.length ? 'img' : 'canvas');
+          if (project.images.length) {
+            art.src = project.images[0].src;
+            art.alt = project.images[0].alt || '';
+          } else {
+            art.setAttribute('aria-hidden', 'true');
+            projectIllustration(art, i);
+          }
+          card.append(art, element('span', project.title));
           card.addEventListener('click', () => this.actions.project(i));
           this.content.append(card);
         });
@@ -150,7 +189,11 @@ export class Menus {
   }
   project(index) {
     const project = data.projects[index];
-    this.page('Projects / ' + String(index + 1).padStart(2, '0'), project.title, '#8fc9ed');
+    this.page(
+      'Projects / ' + String(index + 1).padStart(2, '0'),
+      project.title,
+      level.platforms.find((p) => p.id === 'projects').color
+    );
     this.content.append(
       field('Project description', project.description),
       field('Individual contributions', project.contributions),

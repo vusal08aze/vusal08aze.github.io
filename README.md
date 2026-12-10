@@ -14,3 +14,4 @@ Landing sets the respawn point. Opening a section counts it as discovered. Coins
 - Put images, audio and documents under `assets/images/`, `assets/audio/` and `assets/documents/`. Content asset paths are relative to the website root page, for example `./assets/documents/resume.pdf`.
 - `js/game/level.js` defines movement parameters, spawn, four checkpoint rectangles and coin placement. For a vertical route, change the rectangles’ world coordinates and keep neighboring platforms within jumping distance.
 - `js/game/` handles the simulation, camera and game rendering. `js/ui/` handles the landing page, portfolio menus, preview illustration and audio. `js/main.js` connects the screens and the game.
+- Each checkpoint’s `color` in `js/game/level.js` controls its platform, world map brick and section menu. The original block artwork is drawn in Canvas. The display font and its license are bundled in `assets/fonts/`.

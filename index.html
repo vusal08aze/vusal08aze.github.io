@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#15141c" />
+    <meta name="theme-color" content="#f7f7ef" />
     <title>Vusal Muxtarov | VoxelFolio</title>
     <link rel="icon" href="./assets/images/voxel.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./css/site.css" />
@@ -19,7 +19,7 @@
           </div>
           <div class="nav-actions">
             <button class="icon-btn sound" aria-label="Toggle sound" title="Toggle sound"></button
-            ><span class="divider"></span
+            ><span class="divider" aria-hidden="true"></span
             ><button class="help-btn" data-action="help">
               <i data-icon="gamepad"></i> How to play
             </button>
@@ -28,40 +28,46 @@
       </header>
       <div class="wrap">
         <section class="hero" aria-labelledby="name">
-          <div class="profile">
-            <div class="identity">
-              <div id="portrait" title="Profile photo placeholder"><i data-icon="user"></i></div>
-              <span class="eyebrow"><span class="signal"></span> Player profile</span>
+          <div class="sky-stage">
+            <div class="hero-horizon" aria-hidden="true"></div>
+            <div class="profile">
+              <span class="player-tag"><i data-icon="gamepad"></i> Playable portfolio</span>
+              <h1 id="name">Vusal <span>Muxtarov</span></h1>
+              <div class="identity">
+                <div
+                  id="portrait"
+                  title="Profile photo placeholder"
+                  aria-label="Profile photo placeholder"
+                >
+                  <i data-icon="user"></i>
+                </div>
+                <div>
+                  <span class="eyebrow">Player profile</span>
+                  <p class="intro" id="intro">Personal introduction coming soon.</p>
+                </div>
+              </div>
+              <button id="start" class="primary"><i data-icon="play"></i>Start Game</button>
             </div>
-            <h1 id="name">Vusal <span>Muxtarov</span></h1>
-            <p class="intro" id="intro">Personal introduction coming soon.</p>
-            <button id="start" class="primary"><i data-icon="play"></i>Start Game</button>
+            <div
+              class="preview"
+              role="img"
+              aria-label="A smiling block avatar on a studded floating island, with gold coins and a checkpoint flag in a blue sky."
+            >
+              <canvas id="preview" width="720" height="470" aria-hidden="true"></canvas>
+            </div>
           </div>
-          <figure class="preview">
-            <div class="preview-bar">
-              <span
-                ><b class="window-lights"><i></i><i></i><i></i></b> WORLD PREVIEW</span
-              ><i data-icon="window"></i>
-            </div>
-            <div class="preview-scene">
-              <canvas
-                id="preview"
-                width="640"
-                height="346"
-                aria-label="Voxel islands, gold coins and a checkpoint flag in a purple mountain landscape"
-              ></canvas
-              ><span class="world-tag">WORLD_01</span>
-            </div>
-            <figcaption>
-              <span><i data-icon="flag"></i>Checkpoint Run</span
-              ><span class="level-label"><b></b> EASY</span>
-            </figcaption>
-          </figure>
+          <div class="hero-strip">
+            <span class="world-title"
+              ><i data-icon="flag"></i> World 01 <b>/</b> Checkpoint Run</span
+            ><span class="legend"
+              ><kbd>A</kbd><kbd>D</kbd> Move <kbd>Space</kbd> Jump <kbd>E</kbd> Interact</span
+            ><span class="touch-legend">Touch controls</span>
+          </div>
         </section>
         <section class="map" aria-labelledby="map-title">
           <div class="section-title">
             <h2 id="map-title"><i data-icon="map"></i> World map</h2>
-            <span>04 CHECKPOINTS</span>
+            <span>4 checkpoints</span>
           </div>
           <ol id="map-list"></ol>
         </section>
@@ -92,7 +98,10 @@
         </div>
         <button id="settings" class="help-btn"><i data-icon="settings"></i>Settings</button>
       </div>
-      <div id="prompt" hidden>Press <kbd>E</kbd> to interact</div>
+      <output id="checkpoint-toast" role="status" hidden
+        ><i data-icon="flag"></i> Checkpoint saved</output
+      >
+      <div id="prompt" hidden>Press <kbd>E</kbd> to interact <span id="prompt-section"></span></div>
       <div class="keyboard-hint">
         <kbd>A</kbd><kbd>D</kbd> Move <kbd>Space</kbd> Jump <kbd>E</kbd> Interact
       </div>
