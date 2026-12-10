@@ -1,0 +1,73 @@
+import { level, tuning, coinsFor } from './level.js';
+import { Player } from './player.js';
+import { Camera } from './camera.js';
+import { Renderer } from './renderer.js';
+import { updatePickups } from './checkpoints.js';
+export class Engine {
+  constructor(canvas, state, input, notify, layout = level) {
+    this.layout = layout;
+    this.state = state;
+    this.input = input;
+    this.notify = notify;
+    this.solids = [layout.floor, ...layout.platforms];
+    this.coins = coinsFor(layout);
+    this.renderer = new Renderer(canvas);
+    this.camera = new Camera(this.solids);
+    this.lowestFloor = Math.max(...this.solids.map((p) => p.y));
+    this.frame = this.frame.bind(this);
+    window.addEventListener('resize', () => {
+      if (this.running) this.resize();
+    });
+  }
+  reset() {
+    this.stop();
+    this.state.reset(this.layout.spawn);
+    this.player = new Player(this.layout.spawn);
+    this.time = 0;
+  }
+  resize() {
+    this.renderer.resize();
+    this.follow(0, true);
+    this.renderer.draw(this);
+  }
+  follow(dt, snap = false) {
+    this.camera.follow(this.player, this.renderer.width, this.renderer.height, dt, snap);
+  }
+  start() {
+    if (this.running) return;
+    this.running = true;
+    this.last = null;
+    this.accumulator = 0;
+    this.resize();
+    this.frameId = requestAnimationFrame(this.frame);
+  }
+  stop() {
+    this.running = false;
+    cancelAnimationFrame(this.frameId);
+    this.input.clear();
+  }
+  update(dt) {
+    this.time += dt;
+    if (this.player.update(this.input, this.solids, dt)) this.notify('jump');
+    updatePickups(this.player, this.coins, this.state, this.notify);
+    if (this.player.y > this.lowestFloor + tuning.fallDistance) {
+      this.player.place(this.state.checkpoint);
+      this.input.clear();
+      this.follow(0, true);
+    }
+    this.follow(dt);
+  }
+  frame(now) {
+    if (!this.running) return;
+    if (this.last !== null) this.accumulator += Math.min(tuning.maxFrame, (now - this.last) / 1000);
+    this.last = now;
+    // Allow sub-nanosecond clock rounding at an exact fixed-step boundary.
+    while (this.accumulator + 1e-9 >= tuning.step) {
+      this.update(tuning.step);
+      this.accumulator = Math.max(0, this.accumulator - tuning.step);
+    }
+    this.renderer.draw(this);
+    this.notify('frame');
+    this.frameId = requestAnimationFrame(this.frame);
+  }
+}

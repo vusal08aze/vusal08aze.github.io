@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#15141c" />
+    <title>Vusal Muxtarov | VoxelFolio</title>
+    <link rel="icon" href="./assets/images/voxel.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/site.css" />
+  </head>
+  <body>
+    <main id="home">
+      <header class="topbar">
+        <div class="wrap bar-inner">
+          <div class="brand">
+            <img src="./assets/images/voxel.svg" width="36" height="36" alt="" />Voxel<span
+              >Folio</span
+            >
+          </div>
+          <div class="nav-actions">
+            <button class="icon-btn sound" aria-label="Toggle sound" title="Toggle sound"></button
+            ><span class="divider"></span
+            ><button class="help-btn" data-action="help">
+              <i data-icon="gamepad"></i> How to play
+            </button>
+          </div>
+        </div>
+      </header>
+      <div class="wrap">
+        <section class="hero" aria-labelledby="name">
+          <div class="profile">
+            <div class="identity">
+              <div id="portrait" title="Profile photo placeholder"><i data-icon="user"></i></div>
+              <span class="eyebrow"><span class="signal"></span> Player profile</span>
+            </div>
+            <h1 id="name">Vusal <span>Muxtarov</span></h1>
+            <p class="intro" id="intro">Personal introduction coming soon.</p>
+            <button id="start" class="primary"><i data-icon="play"></i>Start Game</button>
+          </div>
+          <figure class="preview">
+            <div class="preview-bar">
+              <span
+                ><b class="window-lights"><i></i><i></i><i></i></b> WORLD PREVIEW</span
+              ><i data-icon="window"></i>
+            </div>
+            <div class="preview-scene">
+              <canvas
+                id="preview"
+                width="640"
+                height="346"
+                aria-label="Voxel islands, gold coins and a checkpoint flag in a purple mountain landscape"
+              ></canvas
+              ><span class="world-tag">WORLD_01</span>
+            </div>
+            <figcaption>
+              <span><i data-icon="flag"></i>Checkpoint Run</span
+              ><span class="level-label"><b></b> EASY</span>
+            </figcaption>
+          </figure>
+        </section>
+        <section class="map" aria-labelledby="map-title">
+          <div class="section-title">
+            <h2 id="map-title"><i data-icon="map"></i> World map</h2>
+            <span>04 CHECKPOINTS</span>
+          </div>
+          <ol id="map-list"></ol>
+        </section>
+      </div>
+      <footer>
+        <div class="wrap bar-inner">
+          <span class="footer-name"><i data-icon="block"></i><span id="footer-name"></span></span
+          ><a id="repo" aria-disabled="true" title="Repository URL coming soon"
+            ><i data-icon="github"></i> GitHub repository <i data-icon="external"></i
+          ></a>
+        </div>
+      </footer>
+    </main>
+    <main id="game" hidden aria-label="Portfolio platformer">
+      <canvas
+        id="world"
+        aria-label="Play with A and D to move, Space to jump and E to interact"
+      ></canvas>
+      <div class="hud">
+        <div class="stats">
+          <span title="Coins collected"
+            ><i data-icon="coin"></i><span class="sr-only">Coins collected</span
+            ><b id="coins">0</b></span
+          ><span title="Sections discovered"
+            ><i data-icon="flag"></i><span class="sr-only">Sections discovered</span
+            ><b id="sections">0 / 4</b></span
+          ><label>Progress <progress id="progress" max="4" value="0"></progress></label>
+        </div>
+        <button id="settings" class="help-btn"><i data-icon="settings"></i>Settings</button>
+      </div>
+      <div id="prompt" hidden>Press <kbd>E</kbd> to interact</div>
+      <div class="keyboard-hint">
+        <kbd>A</kbd><kbd>D</kbd> Move <kbd>Space</kbd> Jump <kbd>E</kbd> Interact
+      </div>
+      <div class="touch-controls">
+        <div>
+          <button data-control="left" aria-label="Move left">◀</button
+          ><button data-control="right" aria-label="Move right">▶</button>
+        </div>
+        <div>
+          <button data-control="interact" aria-label="Interact">E</button
+          ><button data-control="jump" aria-label="Jump">↑</button>
+        </div>
+      </div>
+    </main>
+    <main id="menu" hidden></main>
+    <noscript>Enable JavaScript to play the portfolio.</noscript>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
