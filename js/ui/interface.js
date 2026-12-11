@@ -64,20 +64,34 @@ export class Interface {
     this.promptSection = document.querySelector('#prompt-section');
     this.checkpointToast = document.querySelector('#checkpoint-toast');
     this.total = level.platforms.length;
+    this.coinTotal = level.stages.reduce((total, stage) => total + stage.coins.length, 0);
+    this.stageName = document.querySelector('#stage-name');
+    this.stageGoal = document.querySelector('#stage-goal');
   }
   screen(name) {
     for (const id of ['home', 'game', 'menu']) document.getElementById(id).hidden = id !== name;
     window.scrollTo(0, 0);
   }
-  update(state, target, showCheckpoint = false) {
-    const coins = String(state.collected.size),
+  update(state, target, stage, showCheckpoint = false) {
+    const coins = state.collected.size + ' / ' + this.coinTotal,
       sections = state.discovered.size + ' / ' + this.total;
     if (this.coins.textContent !== coins) {
       this.coins.textContent = coins;
       this.coins.classList.toggle('coin-pop', state.collected.size > 0);
     }
     if (this.sections.textContent !== sections) this.sections.textContent = sections;
-    if (this.progress.value !== state.discovered.size) this.progress.value = state.discovered.size;
+    const cleared = stage ? stage.checkpoint.number - 1 : this.total;
+    if (this.progress.value !== cleared) this.progress.value = cleared;
+    const name = stage ? stage.checkpoint.number + ' · ' + stage.name : 'Golden Finish';
+    if (this.stageName.textContent !== name) {
+      this.stageName.textContent = name;
+      this.stageName.parentElement.style.setProperty('--accent', stage?.checkpoint.color ?? level.reward.color);
+    }
+    const goal = stage
+      ? state.coinCount(stage) + '/' + stage.coins.length + ' coins · ' +
+        (state.discovered.has(stage.id) ? 'Page visited' : 'Visit ' + stage.checkpoint.title)
+      : 'Unlocked · Reach the golden flag';
+    if (this.stageGoal.textContent !== goal) this.stageGoal.textContent = goal;
     if (this.prompt.hidden !== !target) this.prompt.hidden = !target;
     if (target) {
       const finish = target.id === 'reward';

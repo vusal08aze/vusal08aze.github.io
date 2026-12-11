@@ -10,9 +10,9 @@ From the repository root, with Python 3 installed, run `python -m http.server 80
 
 Select **Start Game**, move with **A / D**, jump with **Space**, and press **E** while standing on a checkpoint to open its portfolio section. On a touchscreen, hold a direction while tapping jump or interact. **Esc** opens settings or returns to the game. Settings also includes sound, restart and home controls.
 
-Landing sets the respawn point. Opening a section counts it as discovered. Coins and discoveries last for the current run. Restarting, starting from home or refreshing resets progress.
+Each stage has six coins and a large checkpoint flag. Collect all six and open that flag's portfolio page, in either order, to unlock the next route. The HUD shows the current objective. Falling returns you to the last activated flag or spawn and keeps your coins and page visits. Starting a new run or refreshing resets progress.
 
-Opening all four sections unlocks a gold finish platform beyond Personal Interests. Stand near its golden flag and press **E** (or tap **E** on mobile) to open the victory screen. Coins are optional. **Play Again** starts a fresh run.
+Climb the About Me staircase, switch sides on the Projects tower, explore the upper and lower Contact islands, and follow the switchback and descent in Personal Interests. All 24 coins and four visits unlock Golden Finish. Stand near its golden flag and press or tap **E** for the victory screen. **Play Again** starts a fresh run.
 
 ## Edit the portfolio
 
@@ -20,6 +20,6 @@ Keep unpublished fields empty in `data/portfolio.js`. The menus reserve space an
 
 - `data/portfolio.js` holds personal content. Empty values display placeholders. Use plain strings for list entries, `{ src, alt }` for photographs or project images, and `{ label, url }` for social links.
 - Put images, audio and documents under `assets/images/`, `assets/audio/` and `assets/documents/`. Content asset paths are relative to the website root page, for example `./assets/documents/resume.pdf`.
-- `js/game/level.js` defines movement parameters, spawn, four checkpoint rectangles and coin placement. For a vertical route, change the rectangles’ world coordinates and keep neighboring platforms within jumping distance.
+- `js/game/level.js` defines movement parameters, spawn, and four hand-authored stages. Each stage has an independent origin, ledge rectangles, flag platform, and coin coordinates. Negative local y leads upward. Check each jump in both directions when editing a route players may need to retrace.
 - `js/game/` handles the simulation, camera and game rendering. `js/ui/` handles the landing page, portfolio menus, preview illustration and audio. `js/main.js` connects the screens and the game.
 - Each checkpoint’s `color` in `js/game/level.js` controls its platform, world map brick and section menu. The original block artwork is drawn in Canvas. The display font and its license are bundled in `assets/fonts/`.

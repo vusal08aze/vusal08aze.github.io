@@ -167,7 +167,7 @@ export class Menus {
     }
     this.content.replaceWith(list);
     list.after(
-      element('p', 'On touchscreens, hold a direction and tap jump with a second finger.')
+      element('p', 'Collect all six coins and open the page at each flag to unlock the next stage. On touchscreens, hold a direction and tap jump with a second finger.')
     );
     this.buttons.append(
       button('Start Game', this.actions.start, true),

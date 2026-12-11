@@ -182,6 +182,13 @@ function platform(c, p, index, camera, width, tile, state, time, renderer) {
       c.fillRect(x + k, p.y - 6, 8, 2);
     }
   }
+  if (p.stageId === 'contact') {
+    c.fillStyle = tint(color, -0.34);
+    c.fillRect(p.x + p.w * 0.14, p.y + p.h, p.w * 0.69, 6);
+    c.fillStyle = tint(color, -0.45);
+    c.fillRect(p.x + p.w * 0.33, p.y + p.h + 6, p.w * 0.32, 6);
+  }
+  if (p.stageId && !p.checkpoint) return;
   const active = state.checkpoint.id === p.id,
     seen = state.discovered.has(p.id);
   const x = p.x + 36,
@@ -225,19 +232,20 @@ function platform(c, p, index, camera, width, tile, state, time, renderer) {
         : 'Spawn';
   c.font = 'bold 12px "Segoe UI", sans-serif';
   const tw = Math.ceil(c.measureText(title).width) + 16 + (seen ? 16 : 0);
-  const sx = x - 8;
+  const sx = p.checkpoint ? p.x + (p.w - tw) / 2 : x - 8;
+  const sy = p.checkpoint ? y + (p.h - 23) / 2 : y - 73;
   if (sx + tw >= camera.x && sx <= camera.x + width) {
     c.fillStyle = ink;
     c.beginPath();
-    c.roundRect(sx, y - 73, tw, 23, 4);
+    c.roundRect(sx, sy, tw, 23, 4);
     c.fill();
     c.fillStyle = color;
-    c.fillRect(sx + 3, y - 68, 3, 12);
+    c.fillRect(sx + 3, sy + 5, 3, 12);
     c.fillStyle = '#fff';
-    c.fillText(title, sx + 10, y - 57);
+    c.fillText(title, sx + 10, sy + 16);
     if (seen) {
       c.fillStyle = '#ccf39e';
-      c.fillText('✓', sx + tw - 14, y - 57);
+      c.fillText('✓', sx + tw - 14, sy + 16);
     }
   }
 }
@@ -347,17 +355,19 @@ export class Renderer {
     c.restore();
   }
   draw(engine) {
-    const { camera, player: p, time, coins, state, solids } = engine,
+    const { camera, player: p, time, availableCoins, state, solids } = engine,
       c = this.c;
     this.scenery(camera, time);
     c.save();
     c.translate(-Math.round(camera.x), -Math.round(camera.y));
-    solids.forEach((p, i) => {
-      if (!this.tiles.has(p.id)) this.tiles.set(p.id, platformTile(p.color || '#83c969', i));
-      platform(c, p, i, camera, this.width, this.tiles.get(p.id), state, time, this);
+    solids.forEach((p) => {
+      const color = p.color || '#83c969';
+      const index = p.number ?? 0;
+      if (!this.tiles.has(color)) this.tiles.set(color, platformTile(color, index));
+      platform(c, p, index, camera, this.width, this.tiles.get(color), state, time, this);
     });
     const t = this.motion.matches ? 0 : time;
-    for (const coin of coins) {
+    for (const coin of availableCoins) {
       if (
         state.collected.has(coin.id) ||
         coin.x < camera.x - 12 ||

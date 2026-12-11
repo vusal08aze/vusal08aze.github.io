@@ -6,7 +6,8 @@ export class Camera {
     this.maxX = Math.max(...solids.map((s) => s.x + s.w)) + 90;
   }
   follow(p, w, h, dt, snap = false) {
-    const x = clamp(p.x - w * 0.35 + p.vx * 0.12, this.minX, Math.max(this.minX, this.maxX - w));
+    const lookAhead = p.vx * Math.min(0.45, w / 1200);
+    const x = clamp(p.x + p.w / 2 - w / 2 + lookAhead, this.minX, Math.max(this.minX, this.maxX - w));
     let y = p.y + p.h - h * 0.62;
     // Give short jumps a little headroom before moving the horizon.
     if (!snap && !p.floor)

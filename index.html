@@ -80,18 +80,20 @@
         <div class="stats">
           <span title="Coins collected"
             ><i data-icon="coin"></i><span class="sr-only">Coins collected</span
-            ><b id="coins">0</b></span
+            ><b id="coins">0 / 24</b></span
           ><span title="Sections discovered"
             ><i data-icon="flag"></i><span class="sr-only">Sections discovered</span
             ><b id="sections">0 / 4</b></span
-          ><label>Progress <progress id="progress" max="4" value="0"></progress></label>
+          ><label>Stages <progress id="progress" aria-label="Stages completed" max="4" value="0"></progress></label>
         </div>
         <button id="settings" class="help-btn"><i data-icon="settings"></i>Settings</button>
+        <div class="stage-objective" role="status" aria-atomic="true">
+          <strong id="stage-name"></strong><span id="stage-goal"></span>
+        </div>
       </div>
       <output id="checkpoint-toast" role="status" hidden
         ><i data-icon="flag"></i> Checkpoint saved</output
       >
-      <output id="reward-status" role="status" hidden></output>
       <div id="prompt" hidden>Press <kbd>E</kbd> to <span id="prompt-action">interact</span> <span id="prompt-section"></span></div>
       <div class="keyboard-hint">
         <kbd>A</kbd><kbd>D</kbd> Move <kbd>Space</kbd> Jump <kbd>E</kbd> Interact
