@@ -21,18 +21,18 @@ export function setupHome() {
   const intro = document.querySelector('#intro');
   intro.hidden = !portfolio.introduction.trim();
   intro.textContent = portfolio.introduction;
-  if (portfolio.profilePhoto.trim()) {
+  if (portfolio.home.photo.trim()) {
     const img = element('img');
-    img.src = portfolio.profilePhoto;
-    img.alt = portfolio.fullName;
+    img.src = portfolio.home.photo;
+    img.alt = 'Portrait of ' + portfolio.fullName;
     const portrait = document.querySelector('#portrait');
     portrait.replaceChildren(img);
     portrait.title = '';
     portrait.removeAttribute('aria-label');
   }
-  if (portfolio.githubRepositoryUrl.trim()) {
+  if (portfolio.home.repositoryUrl.trim()) {
     const repo = document.querySelector('#repo');
-    repo.href = portfolio.githubRepositoryUrl;
+    repo.href = portfolio.home.repositoryUrl;
     repo.hidden = false;
     repo.removeAttribute('title');
   }

@@ -225,7 +225,7 @@ footer a,
 }
 .profile {
   z-index: 1;
-  width: 44%;
+  width: 51%;
   padding: 30px 0 34px clamp(24px, 4vw, 60px);
   animation: enter 0.45s ease-out backwards;
 }
@@ -273,8 +273,12 @@ h1 span {
     3px 4px var(--ink);
 }
 .identity {
-  gap: 13px;
+  gap: clamp(14px, 1.8vw, 26px);
   margin: 0 0 23px;
+}
+.identity h1 {
+  margin: 0;
+  font-size: clamp(2.3rem, 4.3vw, 4.15rem);
 }
 #portrait,
 .photo-slot {
@@ -288,9 +292,18 @@ h1 span {
   color: #527c99;
 }
 #portrait {
-  width: 74px;
-  height: 74px;
+  width: clamp(116px, 12vw, 172px);
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  border-radius: 15px;
+  box-shadow: 0 4px 0 #477794, 0 9px 18px #31586d24;
+  animation: enter .45s ease-out backwards;
   flex: none;
+}
+#portrait img {
+  position: absolute;
+  inset: 0;
+  object-position: center 53%;
 }
 #portrait svg {
   width: 26px;
@@ -307,9 +320,11 @@ h1 span {
   font-size: 0.66rem;
 }
 .intro {
-  font-size: 0.94rem;
-  line-height: 1.45;
-  max-width: 35ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  max-width: 58ch;
+  margin-bottom: 22px;
+  animation: enter .45s .08s ease-out backwards;
   color: #344f64;
 }
 .primary {
@@ -348,7 +363,7 @@ button:active,
 }
 .preview {
   position: absolute;
-  inset: 0 -2.2% 0 40%;
+  inset: 0 -2.2% 0 50%;
   pointer-events: none;
 }
 .preview canvas {
@@ -432,6 +447,7 @@ kbd {
   padding: 0;
 }
 .map-card {
+  transition: transform .18s ease, box-shadow .18s ease;
   overflow: hidden;
   position: relative;
   isolation: isolate;
@@ -446,6 +462,12 @@ kbd {
   flex-direction: column;
   justify-content: center;
   padding: 15px 13px 15px 35%;
+}
+@media (hover: hover) {
+  .map-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 35%, transparent);
+  }
 }
 .map-card:before {
   content: '';
@@ -501,6 +523,10 @@ footer a {
 }
 footer a {
   text-decoration: none;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
 }
 footer a[href]:hover {
   text-decoration: underline;
@@ -854,11 +880,11 @@ footer a svg:last-child {
     width: 93%;
   }
   .profile {
-    width: 47%;
+    width: 53%;
     padding-left: 27px;
   }
   .preview {
-    left: 42%;
+    left: 52%;
     right: -4%;
   }
   .sky-stage {
@@ -896,19 +922,17 @@ footer a svg:last-child {
     height: clamp(215px, 53vw, 300px);
     margin: 0 -5% -8px 0;
   }
-  .hero h1 {
-    font-size: clamp(3rem, 9.8vw, 4.5rem);
-    margin: 13px 0;
+  .identity h1 {
+    font-size: clamp(1.65rem, 7.9vw, 3.5rem);
   }
   .hero h1 span {
-    display: inline;
+    display: block;
   }
   .identity {
     margin-bottom: 15px;
   }
   #portrait {
-    width: 60px;
-    height: 60px;
+    width: clamp(95px, 26vw, 154px);
   }
   .hero-strip {
     padding: 10px 13px;
