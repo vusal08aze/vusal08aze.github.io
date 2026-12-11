@@ -2,6 +2,7 @@ import { portfolio as data } from '../../data/portfolio.js';
 import { element } from './interface.js';
 import { mapBrick } from './voxel-art.js';
 import { level } from '../game/level.js';
+import { renderProfile } from './profile.js';
 
 function button(text, action, primary = false) {
   const b = element('button', text, primary ? 'primary' : 'secondary');
@@ -110,13 +111,9 @@ export class Menus {
     this.content.classList.add('portfolio-area');
     switch (p.id) {
       case 'about': {
+        renderProfile(this.content, data);
         this.content.append(
-          gallery('Photograph', [{src:data.profilePhoto, alt:data.fullName}]),
-          field('Biography', data.biography),
-          field('Education', data.education),
           field('Qualifications', data.qualifications),
-          field('Skills', data.skills),
-          field('Achievements', data.achievements),
           field('Activities', data.activities),
           links('CV / résumé', [{ label: 'View résumé', url: data.resumeUrl }])
         );
