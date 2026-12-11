@@ -130,11 +130,47 @@ export const portfolio = {
       ],
     },
   ],
-  contact: { email: '', details: '' },
-  githubProfileUrl: '',
+  contact: {
+    introduction: 'Feel free to connect with me through my social platforms. I am always interested in discussing technology, engineering, programming, and new opportunities.',
+    location: 'Baku, Azerbaijan',
+    email: 'Vmukhtarli27092@ada.edu.az',
+  },
+  githubProfileUrl: 'https://github.com/vusal08aze',
   githubRepositoryUrl: '',
-  socialLinks: [],
-  interests: [],
+  socialLinks: [
+    { label: 'Instagram', icon: 'instagram', url: 'https://www.instagram.com/muxtarov9162/' },
+  ],
+  interestsIntroduction: 'Beyond my academic studies, I enjoy exploring different areas of technology, developing new skills, and spending time on activities that challenge me both mentally and physically.',
+  interests: [
+    {
+      title: 'Electronics', icon: 'circuit', color: '#e889b3',
+      description: 'I enjoy working with electronic devices and understanding how their components and systems function.',
+    },
+    {
+      title: 'Programming', icon: 'code', color: '#a68ae8',
+      description: 'I am interested in developing my coding skills and using programming to solve practical problems.',
+    },
+    {
+      title: 'Technology', icon: 'chip', color: '#67b9ef',
+      description: 'I enjoy exploring technological innovations and learning how modern technologies influence everyday life.',
+    },
+    {
+      title: 'Learning Languages', icon: 'languages', color: '#f1ae70',
+      description: 'I enjoy learning different languages and discovering new ways to communicate with people from different cultures.',
+    },
+    {
+      title: 'Fitness', icon: 'dumbbell', color: '#6fc3a5',
+      description: 'I value physical activity and enjoy maintaining an active lifestyle.',
+    },
+    {
+      title: 'Gaming', icon: 'gamepad', color: '#9aa5e8',
+      description: 'I enjoy playing video games and exploring their interactive worlds, mechanics, and creative designs.',
+    },
+    {
+      title: 'Mathematics', icon: 'math', color: '#edbf60',
+      description: 'I enjoy mathematical challenges, logical thinking, and problem-solving.',
+    },
+  ],
   personalPhotographs: [],
   resumeUrl: '',
 };

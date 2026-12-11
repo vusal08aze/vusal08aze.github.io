@@ -1,5 +1,11 @@
 // Shared pixel-grid icons. Path data is static artwork, never portfolio content.
 const paths = {
+  pin: 'M7 1h10v2h3v3h2v7h-2v3h-2v2h-2v2h-2v3h-4v-3H8v-2H6v-2H4v-3H2V6h2V3h3zm2 5v2H7v4h2v2h6v-2h2V8h-2V6z',
+  instagram: 'M6 1h12v1h3v2h2v16h-2v2h-3v1H6v-1H3v-2H1V4h2V2h3zm0 3v1H4v14h2v1h12v-1h2V5h-2V4zm11 2h2v2h-2zm-7 1h4v1h2v2h1v4h-1v2h-2v1h-4v-1H8v-2H7v-4h1V8h2zm0 3v4h4v-4z',
+  copy: 'M2 2h14v3H5v12H2zm5 5h15v15H7zm3 3v9h9v-9z',
+  circuit: 'M2 2h7v7H7v4h6v2h3v-2h6v8h-7v-4h-4v-2H5V9H2zm2 2v3h3V4zm13 11v4h3v-4zM15 2h7v7h-3v3h-3V8h-1zm2 2v3h3V4z',
+  languages: 'M1 2h16v11H7l-4 4v-4H1zm3 3v5h10V5zm15 2h4v12h-2v4l-5-4H9v-4h10z',
+  dumbbell: 'M1 8h2V5h3v5h2V3h3v8h2V3h3v7h2V5h3v3h2v8h-2v3h-3v-5h-2v7h-3v-8h-2v8H8v-7H6v5H3v-3H1z',
   chip: 'M6 2h2v3h3V2h2v3h3V2h2v3h2v3h3v2h-3v3h3v2h-3v4h-2v3h-2v-3h-3v3h-2v-3H8v3H6v-3H4v-4H1v-2h3v-3H1V8h3V5h2zm1 6v8h10V8zm2 2h6v4H9z',
   math: 'M3 5h3V2h2v3h3v2H8v3H6V7H3zm11 0h8v2h-8zM3 14l2-2 3 3 3-3 2 2-3 3 3 3-2 2-3-3-3 3-2-2 3-3zm12 0h7v2h-7zm0 4h7v2h-7z',
   trophy: 'M5 2h14v2h4v5h-2v2h-4v2h-2v2h-2v4h4v3H7v-3h4v-4H9v-2H7v-2H3V9H1V4h4zm-2 4v2h2v1h1V6zm15 0v3h1V8h2V6z',

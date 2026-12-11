@@ -3,6 +3,7 @@ import { element } from './interface.js';
 import { mapBrick } from './voxel-art.js';
 import { level } from '../game/level.js';
 import { renderProfile } from './profile.js';
+import { renderContact, renderInterests } from './contact-interests.js';
 import { icon } from './icons.js';
 
 function button(text, action, primary = false) {
@@ -184,26 +185,11 @@ export class Menus {
         });
         break;
       case 'contact':
-        this.content.append(
-          field('Contact information', data.contact.details),
-          links('Email', [
-            {
-              label: data.contact.email,
-              url: data.contact.email ? 'mailto:' + data.contact.email : '',
-            },
-          ]),
-          links('GitHub', [
-            { label: 'GitHub profile', url: data.githubProfileUrl },
-            { label: 'GitHub repository', url: data.githubRepositoryUrl },
-          ]),
-          links('Social media', data.socialLinks)
-        );
+        renderContact(this.content, data);
         break;
       case 'interests':
-        this.content.append(
-          field('Personal interests', data.interests),
-          gallery('Personal photographs', data.personalPhotographs)
-        );
+        renderInterests(this.content, data);
+        this.content.append(gallery('Personal photographs', data.personalPhotographs));
         break;
     }
     this.buttons.append(button('Return to Game', this.actions.resume, true));
