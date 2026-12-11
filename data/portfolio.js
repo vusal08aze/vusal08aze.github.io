@@ -33,7 +33,37 @@ export const portfolio = {
   ],
   activities: [],
   projects: [
-    { title: 'Project 1', description: '', images: [], contributions: [] },
+    {
+      title: 'Logic Gates',
+      course: 'SITE 1101 — Principles of Information Systems',
+      team: 'Group 21',
+      role: 'Team Captain',
+      images: [{ src: './assets/images/not-and-or-gate.webp', alt: 'Logic Gates project video thumbnail' }],
+      videoUrl: 'https://youtu.be/SdROZ8tNWIM',
+      technologies: ['AND Gate', 'OR Gate', 'NOT Gate', 'Breadboard', 'LEDs', 'Digital Logic'],
+      sections: [
+        {
+          title: 'Project Overview',
+          icon: 'chip',
+          text: 'The main objective of this project was to understand how AND, OR, and NOT logic gates work by building electronic circuits and observing how different input combinations affect an LED. Through practical experimentation with breadboards and electronic components, we explored the fundamentals of digital logic.',
+        },
+        {
+          title: 'Teamwork',
+          icon: 'user',
+          text: 'Our team worked together to construct all three logic gates. We also collaborated with another team, shared ideas, and supported each other throughout the project. After completing the practical work, we edited a video demonstrating our circuits and explaining their functionality.',
+        },
+        {
+          title: 'My Contribution',
+          icon: 'block',
+          text: 'As the team captain, I helped coordinate our work and supported my teammates throughout the construction of all three logic gates. My main individual contribution was building the OR gate. I also assisted my teammates with circuit connections and the construction of the other gates.',
+        },
+        {
+          title: 'What I Learned',
+          icon: 'map',
+          text: 'This project helped me understand how connections inside a breadboard work and how different circuit configurations can produce different outputs. I gained practical experience with electronic components and improved my understanding of digital logic, teamwork, leadership, and problem-solving.',
+        },
+      ],
+    },
     { title: 'Project 2: Hour of Code', description: '', images: [], contributions: [] },
     { title: 'Project 3: Robotics', description: '', images: [], contributions: [] },
   ],

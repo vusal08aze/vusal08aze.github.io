@@ -3,6 +3,7 @@ import { element } from './interface.js';
 import { mapBrick } from './voxel-art.js';
 import { level } from '../game/level.js';
 import { renderProfile } from './profile.js';
+import { icon } from './icons.js';
 
 function button(text, action, primary = false) {
   const b = element('button', text, primary ? 'primary' : 'secondary');
@@ -43,6 +44,44 @@ function gallery(title, photos) {
   }
   return box;
 }
+function renderVideoProject(root, project) {
+  root.classList.add('video-project');
+  const lead = element('div', '', 'project-lead');
+  const video = element('a', '', 'project-video');
+  video.href = project.videoUrl;
+  video.target = '_blank';
+  video.rel = 'noopener noreferrer';
+  video.setAttribute('aria-label', 'Watch ' + project.title + ' on YouTube (opens in a new tab)');
+  const image = element('img');
+  image.src = project.images[0].src;
+  image.alt = project.images[0].alt;
+  const play = element('span', '', 'project-play');
+  play.append(icon('play'), 'Watch on YouTube');
+  video.append(image, play);
+
+  const info = element('div', '', 'project-brief');
+  const details = element('dl');
+  for (const [label, value] of [['Course', project.course], ['Team', project.team]]) {
+    details.append(element('dt', label), element('dd', value));
+  }
+  const role = element('span', '', 'project-role');
+  role.append(icon('flag'), project.role);
+  info.append(details, role);
+  lead.append(video, info);
+
+  const tags = element('ul', '', 'project-tags');
+  tags.setAttribute('aria-label', 'Technologies');
+  for (const tag of project.technologies) tags.append(element('li', tag));
+  root.append(lead, tags);
+  for (const section of project.sections) {
+    const panel = element('section', '', 'project-story');
+    const heading = element('h3');
+    heading.append(icon(section.icon), section.title);
+    panel.append(heading, element('p', section.text));
+    root.append(panel);
+  }
+}
+
 export class Menus {
   constructor(actions) {
     this.actions = actions;
@@ -122,6 +161,7 @@ export class Menus {
       case 'projects':
         data.projects.forEach((project, i) => {
           const card = element('button', '', 'project-card');
+          if (project.videoUrl) card.classList.add('project-video-card');
           const cover = project.images.find(p => p?.src?.trim());
           if (cover) {
             const art = element('img');
@@ -167,11 +207,15 @@ export class Menus {
       level.platforms.find((p) => p.id === 'projects').color
     );
     this.content.classList.add('portfolio-area');
-    this.content.append(
-      field('Project description', project.description),
-      field('Individual contributions', project.contributions),
-      gallery('Project images', project.images)
-    );
+    if (project.videoUrl) {
+      renderVideoProject(this.content, project);
+    } else {
+      this.content.append(
+        field('Project description', project.description),
+        field('Individual contributions', project.contributions),
+        gallery('Project images', project.images)
+      );
+    }
     this.buttons.append(
       button('Return to Game', this.actions.resume, true),
       button('Back to projects', this.actions.projects)
