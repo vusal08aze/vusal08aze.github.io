@@ -61,12 +61,15 @@ function renderVideoProject(root, project) {
 
   const info = element('div', '', 'project-brief');
   const details = element('dl');
-  for (const [label, value] of [['Course', project.course], ['Team', project.team]]) {
-    details.append(element('dt', label), element('dd', value));
+  for (const [label, value] of [['Course', project.course], ['Team', project.team], ['Location', project.location]]) {
+    if (value) details.append(element('dt', label), element('dd', value));
   }
-  const role = element('span', '', 'project-role');
-  role.append(icon('flag'), project.role);
-  info.append(details, role);
+  info.append(details);
+  for (const label of project.roles ?? [project.role]) {
+    const role = element('span', '', 'project-role');
+    role.append(icon('flag'), label);
+    info.append(role);
+  }
   lead.append(video, info);
 
   const tags = element('ul', '', 'project-tags');
