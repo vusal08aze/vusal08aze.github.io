@@ -61,7 +61,12 @@ function renderVideoProject(root, project) {
 
   const info = element('div', '', 'project-brief');
   const details = element('dl');
-  for (const [label, value] of [['Course', project.course], ['Team', project.team], ['Location', project.location]]) {
+  for (const [label, value] of [
+    ['Course', project.course],
+    ['Team', project.team],
+    ['Location', project.location],
+    ['Technology', project.technology],
+  ]) {
     if (value) details.append(element('dt', label), element('dd', value));
   }
   info.append(details);
@@ -90,7 +95,7 @@ export class Menus {
     this.actions = actions;
     this.root = document.querySelector('#menu');
   }
-  page(tag, title, color = '#419df4') {
+  page(tag, title, color = '#419df4', subtitle = '') {
     const body = element('div', '', 'menu-body');
     body.style.setProperty('--accent', color);
     const heading = element('h2', title);
@@ -103,6 +108,7 @@ export class Menus {
     mapBrick(art, color);
     if (tag) head.append(element('p', tag, 'menu-tag'));
     head.append(heading, art);
+    if (subtitle) head.append(element('p', subtitle));
     body.append(head, this.content, this.buttons);
     this.root.replaceChildren(body);
     this.root.scrollTop = 0;
@@ -207,7 +213,8 @@ export class Menus {
     this.page(
       '',
       project.title,
-      level.platforms.find((p) => p.id === 'projects').color
+      level.platforms.find((p) => p.id === 'projects').color,
+      project.subtitle
     );
     this.content.classList.add('portfolio-area');
     if (project.videoUrl) {
