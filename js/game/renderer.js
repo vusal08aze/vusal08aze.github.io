@@ -18,6 +18,82 @@ function sprite(w, h, draw) {
   draw(image.getContext('2d'));
   return image;
 }
+// Position is a fraction of platform width; speed is radians per game second.
+const flagStyle = { position: 0.5, scale: 2, speed: 3.2 };
+const poleX = (p) => p.x + p.w * flagStyle.position;
+const flagMaterials = new Map();
+
+function flagMaterial(color, activated) {
+  const key = color + activated;
+  if (!flagMaterials.has(key)) {
+    const glow = sprite(80, 80, (c) => {
+      const light = c.createRadialGradient(40, 40, 0, 40, 40, 40);
+      light.addColorStop(0, color + (activated ? 'c0' : '82'));
+      light.addColorStop(1, color + '00');
+      c.fillStyle = light;
+      c.fillRect(0, 0, 80, 80);
+    });
+    const folds = Array.from({ length: 13 }, (_, i) =>
+      tint(color, (activated ? 0.17 : -0.15) + i * 0.027)
+    );
+    flagMaterials.set(key, { glow, folds });
+  }
+  return flagMaterials.get(key);
+}
+
+function checkpointFlag(c, p, time, activated, age, reduced) {
+  const { scale, speed } = flagStyle;
+  const phase = (reduced ? 0 : time * speed) + p.x * 0.013;
+  const { glow, folds } = flagMaterial(p.color, activated);
+  c.save();
+  c.translate(poleX(p), p.y);
+  c.scale(scale, scale);
+  c.drawImage(glow, -22, -67, 68, 68);
+  c.fillStyle = '#465b70';
+  c.fillRect(-1.5, -43, 3, 42);
+  c.fillRect(-4, -2, 8, 2);
+  c.fillStyle = '#b6cbd2';
+  c.fillRect(-1.5, -43, 1, 41);
+  c.fillStyle = activated ? '#fff7bf' : '#607992';
+  c.fillRect(-2, -44, 4, 2);
+  let top = -42,
+    bottom = -29;
+  for (let i = 1; i <= 12; i++) {
+    const u = i / 12;
+    const wave = phase - u * 5;
+    const nextTop = -42 + Math.sin(wave) * 2.3 * u;
+    const nextBottom = nextTop + 13 - Math.max(0, u - 0.75) * 13;
+    const x = 1 + (i - 1) * 2;
+    c.fillStyle = folds[Math.round(6 + 6 * Math.cos(wave))];
+    c.beginPath();
+    c.moveTo(x, top);
+    c.lineTo(x + 2.15, nextTop);
+    c.lineTo(x + 2.15, nextBottom);
+    c.lineTo(x, bottom);
+    c.closePath();
+    c.fill();
+    top = nextTop;
+    bottom = nextBottom;
+  }
+  if (activated) sparkle(c, 6, -36, 2.5, '#fff9d6');
+  for (let i = 0; i < 3; i++) {
+    const rise = ((reduced ? 0 : time * 0.35) + i / 3) % 1;
+    sparkle(c, -5 + i * 16 + Math.sin(phase + i), -28 - rise * 20, 0.9, '#fffde7');
+  }
+  if (!reduced && age >= 0 && age < 1) {
+    c.globalAlpha = 1 - age;
+    c.beginPath();
+    c.ellipse(0, -2, 5 + age * 23, 2 + age * 7, 0, 0, Math.PI * 2);
+    c.strokeStyle = p.color;
+    c.lineWidth = 3;
+    c.stroke();
+    c.strokeStyle = '#fff9d9';
+    c.lineWidth = 1;
+    c.stroke();
+  }
+  c.restore();
+}
+
 function distantTower(c) {
   place(c, 48, 91, 1, () => {
     block(c, 0, 0, -13, 47, 30, 13, '#81afbb');
@@ -75,7 +151,7 @@ function platformTile(color, index) {
     }
   });
 }
-function platform(c, p, index, camera, width, tile, state, time, lastCheckpoint) {
+function platform(c, p, index, camera, width, tile, state, time, renderer) {
   const right = p.x + p.w;
   if (right < camera.x - 12 || p.x > camera.x + width + 12) return;
   const color = p.color || '#83c969';
@@ -109,39 +185,43 @@ function platform(c, p, index, camera, width, tile, state, time, lastCheckpoint)
     seen = state.discovered.has(p.id);
   const x = p.x + 36,
     y = p.y;
-  c.fillStyle = '#526779';
-  c.fillRect(x, y - 42, 3, 42);
-  c.fillStyle = color;
-  c.beginPath();
-  c.moveTo(x + 3, y - 42);
-  c.lineTo(x + 27, y - 42);
-  c.lineTo(x + 22, y - 35);
-  c.lineTo(x + 27, y - 29);
-  c.lineTo(x + 3, y - 29);
-  c.fill();
-  if (active) {
-    const glow = c.createRadialGradient(x + 12, y - 36, 1, x + 12, y - 36, 18);
-    glow.addColorStop(0, '#fff5a899');
-    glow.addColorStop(1, '#fff5a800');
-    c.fillStyle = glow;
-    c.fillRect(x - 7, y - 54, 36, 36);
-    c.fillStyle = '#fff6ad';
-    c.fillRect(x + 6, y - 40, 4, 8);
-  }
-  if (active && lastCheckpoint?.id === p.id) {
-    const age = time - lastCheckpoint.time;
-    if (age < 1.15) {
-      c.save();
-      c.globalAlpha = (1 - age / 1.15) * 0.75;
-      c.strokeStyle = '#fffbb4';
-      c.lineWidth = 2;
-      c.beginPath();
-      c.ellipse(x + 2, y - 3, 10 + age * 32, 3 + age * 9, 0, 0, Math.PI * 2);
-      c.stroke();
-      c.restore();
+  if (p.id !== 'spawn' && p.id !== 'reward') {
+    const activatedAt = renderer.flagTimes.get(p.id);
+    checkpointFlag(
+      c,
+      p,
+      time,
+      activatedAt !== undefined,
+      time - activatedAt,
+      renderer.motion.matches
+    );
+  } else {
+    c.fillStyle = '#526779';
+    c.fillRect(x, y - 42, 3, 42);
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(x + 3, y - 42);
+    c.lineTo(x + 27, y - 42);
+    c.lineTo(x + 22, y - 35);
+    c.lineTo(x + 27, y - 29);
+    c.lineTo(x + 3, y - 29);
+    c.fill();
+    if (active) {
+      const glow = c.createRadialGradient(x + 12, y - 36, 1, x + 12, y - 36, 18);
+      glow.addColorStop(0, '#fff5a899');
+      glow.addColorStop(1, '#fff5a800');
+      c.fillStyle = glow;
+      c.fillRect(x - 7, y - 54, 36, 36);
+      c.fillStyle = '#fff6ad';
+      c.fillRect(x + 6, y - 40, 4, 8);
     }
   }
-  const title = p.id === 'reward' ? '★  Finish' : index ? String(index).padStart(2, '0') + '  /  ' + p.title : 'Spawn';
+  const title =
+    p.id === 'reward'
+      ? '★  Finish'
+      : index
+        ? String(index).padStart(2, '0') + '  /  ' + p.title
+        : 'Spawn';
   c.font = 'bold 12px "Segoe UI", sans-serif';
   const tw = Math.ceil(c.measureText(title).width) + 16 + (seen ? 16 : 0);
   const sx = x - 8;
@@ -179,6 +259,7 @@ export class Renderer {
     this.resetEffects();
   }
   resetEffects() {
+    this.flagTimes = new Map();
     this.particles = [];
     this.landing = -Infinity;
     this.lastCheckpoint = null;
@@ -200,18 +281,24 @@ export class Renderer {
   }
   effect(kind, source, time) {
     if (kind === 'land') this.landing = time;
-    if (kind === 'checkpoint') this.lastCheckpoint = { time, id: source.id };
+    if (kind === 'checkpoint') {
+      this.flagTimes.set(source.id, time);
+      this.lastCheckpoint = { time, id: source.id };
+    }
     if (this.motion.matches) return;
     const x =
-      kind === 'land' ? source.x + source.w / 2 : source.x + (kind === 'checkpoint' ? 36 : 0);
-    const y = kind === 'land' ? source.y + source.h : source.y - (kind === 'checkpoint' ? 25 : 0);
+      kind === 'land' ? source.x + source.w / 2 : kind === 'checkpoint' ? poleX(source) : source.x;
+    const y =
+      kind === 'land'
+        ? source.y + source.h
+        : source.y - (kind === 'checkpoint' ? 36 * flagStyle.scale : 0);
     const count = kind === 'coin' ? 10 : 7;
     const colors =
       kind === 'coin'
         ? ['#fff4af', '#ffc12c', '#f2a12c']
         : kind === 'land'
           ? ['#fff8e2', '#e9e7cd']
-          : ['#fffad2', source.color];
+          : ['#fffad2', source.color, '#ffc064', '#9deeff'];
     for (let i = 0; i < count; i++) {
       const a = (Math.PI * (i + 0.5)) / count;
       this.particles.push({
@@ -223,7 +310,8 @@ export class Renderer {
         vy: -Math.sin(a) * (kind === 'land' ? 22 : 59),
         color: colors[i % colors.length],
         size: kind === 'land' ? 3 : 2,
-        star: kind === 'coin' && i % 2 === 0,
+        checkpoint: kind === 'checkpoint',
+        star: (kind === 'coin' || kind === 'checkpoint') && i % 2 === 0,
       });
     }
     if (this.particles.length > 80) this.particles.splice(0, this.particles.length - 80);
@@ -265,7 +353,7 @@ export class Renderer {
     c.translate(-Math.round(camera.x), -Math.round(camera.y));
     solids.forEach((p, i) => {
       if (!this.tiles.has(p.id)) this.tiles.set(p.id, platformTile(p.color || '#83c969', i));
-      platform(c, p, i, camera, this.width, this.tiles.get(p.id), state, time, this.lastCheckpoint);
+      platform(c, p, i, camera, this.width, this.tiles.get(p.id), state, time, this);
     });
     const t = this.motion.matches ? 0 : time;
     for (const coin of coins) {
@@ -300,7 +388,7 @@ export class Renderer {
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const part = this.particles[i],
         age = time - part.born;
-      if (age >= part.life) {
+      if (age >= part.life || (part.checkpoint && this.motion.matches)) {
         this.particles.splice(i, 1);
         continue;
       }
