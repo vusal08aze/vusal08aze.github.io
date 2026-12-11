@@ -60,6 +60,7 @@ export class Interface {
     this.sections = document.querySelector('#sections');
     this.progress = document.querySelector('#progress');
     this.prompt = document.querySelector('#prompt');
+    this.promptAction = document.querySelector('#prompt-action');
     this.promptSection = document.querySelector('#prompt-section');
     this.checkpointToast = document.querySelector('#checkpoint-toast');
     this.total = level.platforms.length;
@@ -68,7 +69,7 @@ export class Interface {
     for (const id of ['home', 'game', 'menu']) document.getElementById(id).hidden = id !== name;
     window.scrollTo(0, 0);
   }
-  update(state, floor, showCheckpoint = false) {
+  update(state, target, showCheckpoint = false) {
     const coins = String(state.collected.size),
       sections = state.discovered.size + ' / ' + this.total;
     if (this.coins.textContent !== coins) {
@@ -77,10 +78,15 @@ export class Interface {
     }
     if (this.sections.textContent !== sections) this.sections.textContent = sections;
     if (this.progress.value !== state.discovered.size) this.progress.value = state.discovered.size;
-    const hidePrompt = !floor || floor.id === 'spawn' || floor.id === 'reward';
-    if (this.prompt.hidden !== hidePrompt) this.prompt.hidden = hidePrompt;
-    if (!hidePrompt && this.promptSection.textContent !== floor.title)
-      this.promptSection.textContent = floor.title;
+    if (this.prompt.hidden !== !target) this.prompt.hidden = !target;
+    if (target) {
+      const finish = target.id === 'reward';
+      const action = finish ? 'Finish' : 'interact';
+      if (this.promptAction.textContent !== action) this.promptAction.textContent = action;
+      if (this.promptSection.hidden !== finish) this.promptSection.hidden = finish;
+      if (!finish && this.promptSection.textContent !== target.title)
+        this.promptSection.textContent = target.title;
+    }
     if (this.checkpointToast.hidden === showCheckpoint)
       this.checkpointToast.hidden = !showCheckpoint;
   }

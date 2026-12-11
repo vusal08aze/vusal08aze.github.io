@@ -16,19 +16,16 @@ const engine = new Engine(document.querySelector('#world'), state, input, (event
   if (event === 'frame') {
     const unlocked = state.discovered.size === level.platforms.length;
     if (reward.hidden === unlocked) reward.hidden = !unlocked;
-    const message = state.finished ? '★ Course complete!' : 'Finish platform unlocked';
+    const message = 'Finish platform unlocked';
     if (unlocked && reward.textContent !== message) reward.textContent = message;
     const checkpoint = engine.renderer.lastCheckpoint;
     ui.update(
       state,
-      engine.player.floor,
+      engine.interactionTarget,
       Boolean(checkpoint && engine.time - checkpoint.time < 1.6)
     );
   } else {
-    if (event === 'finish') {
-      reward.classList.add('celebrate');
-      engine.renderer.effect('coin', { x: engine.player.x, y: engine.player.y }, engine.time);
-    } else if (source) engine.renderer.effect(event, source, engine.time);
+    if (source) engine.renderer.effect(event, source, engine.time);
     if (event !== 'land') sound.play(event);
   }
 });
@@ -54,14 +51,14 @@ function home() {
 }
 function start() {
   sound.unlock();
-  reward.classList.remove('celebrate');
+  reward.hidden = true;
   engine.reset();
   resume();
 }
 function resume() {
   state.screen = 'game';
   ui.screen('game');
-  ui.update(state, engine.player.floor);
+  ui.update(state, engine.interactionTarget);
   engine.start();
   document.querySelector('#world').tabIndex = -1;
   document.querySelector('#world').focus({ preventScroll: true });
@@ -79,9 +76,17 @@ function section(id) {
   menus.section(level.platforms[i]);
 }
 function interact() {
-  if (level.platforms.includes(engine.player.floor)) {
+  if (state.screen !== 'game') return;
+  const target = engine.interactionTarget;
+  if (!target) return;
+  if (target === level.reward) {
+    state.finished = true;
+    showMenu('victory');
+    menus.victory(state, engine.coins.length, level.platforms.length);
+    sound.play('finish');
+  } else {
     sound.play('open');
-    section(engine.player.floor.id);
+    section(target.id);
   }
 }
 function project(i) {

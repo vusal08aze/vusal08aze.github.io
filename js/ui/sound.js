@@ -21,7 +21,11 @@ export class Sound {
     oscillator.type = 'triangle';
     oscillator.frequency.value = pitch;
     const now = ctx.currentTime;
-    if (name === 'coin') {
+    if (name === 'finish') {
+      [1, 1.25, 1.5, 2].forEach((ratio, i) => {
+        oscillator.frequency.setValueAtTime(pitch * ratio, now + i * 0.085);
+      });
+    } else if (name === 'coin') {
       oscillator.frequency.setValueAtTime(pitch * 1.5, now + duration * 0.44);
     } else oscillator.frequency.exponentialRampToValueAtTime(pitch * 1.35, now + duration);
     gain.gain.setValueAtTime(0.055, now);

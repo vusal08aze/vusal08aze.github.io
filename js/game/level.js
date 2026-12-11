@@ -19,7 +19,11 @@ export const tuning = {
 export const level = {
   spawn: { x: 46, y: 218 },
   floor: { id: 'spawn', x: 0, y: 260, w: 320, h: 38 },
-  reward: { id: 'reward', title: 'Finish', color: '#ffce41', x: 4108, y: 194, w: 210, h: 40 },
+  reward: {
+    id: 'reward', title: 'Finish', color: '#ffce41',
+    x: 4108, y: 194, w: 210, h: 40,
+    interactionRange: 62,
+  },
   platforms: [
     {
       id: 'about',

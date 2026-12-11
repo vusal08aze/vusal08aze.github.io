@@ -20,7 +20,7 @@ function sprite(w, h, draw) {
 }
 // Position is a fraction of platform width; speed is radians per game second.
 const flagStyle = { position: 0.5, scale: 2, speed: 3.2 };
-const poleX = (p) => p.x + p.w * flagStyle.position;
+const poleX = (p) => p.x + p.w * (p.id === 'reward' ? 0.5 : flagStyle.position);
 const flagMaterials = new Map();
 
 function flagMaterial(color, activated) {
@@ -42,7 +42,8 @@ function flagMaterial(color, activated) {
 }
 
 function checkpointFlag(c, p, time, activated, age, reduced) {
-  const { scale, speed } = flagStyle;
+  const { speed } = flagStyle;
+  const scale = flagStyle.scale * (p.id === 'reward' ? 1.2 : 1);
   const phase = (reduced ? 0 : time * speed) + p.x * 0.013;
   const { glow, folds } = flagMaterial(p.color, activated);
   c.save();
@@ -185,13 +186,13 @@ function platform(c, p, index, camera, width, tile, state, time, renderer) {
     seen = state.discovered.has(p.id);
   const x = p.x + 36,
     y = p.y;
-  if (p.id !== 'spawn' && p.id !== 'reward') {
+  if (p.id !== 'spawn') {
     const activatedAt = renderer.flagTimes.get(p.id);
     checkpointFlag(
       c,
       p,
       time,
-      activatedAt !== undefined,
+      p.id === 'reward' || activatedAt !== undefined,
       time - activatedAt,
       renderer.motion.matches
     );

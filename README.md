@@ -12,7 +12,7 @@ Select **Start Game**, move with **A / D**, jump with **Space**, and press **E**
 
 Landing sets the respawn point. Opening a section counts it as discovered. Coins and discoveries last for the current run. Restarting, starting from home or refreshing resets progress.
 
-Opening all four sections unlocks a gold finish platform beyond Personal Interests. Land on it to celebrate. Coins are optional. Starting a new run resets the reward.
+Opening all four sections unlocks a gold finish platform beyond Personal Interests. Stand near its golden flag and press **E** (or tap **E** on mobile) to open the victory screen. Coins are optional. **Play Again** starts a fresh run.
 
 ## Edit the portfolio
 

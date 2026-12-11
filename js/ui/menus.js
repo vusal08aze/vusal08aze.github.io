@@ -1,6 +1,6 @@
 import { portfolio as data } from '../../data/portfolio.js';
 import { element } from './interface.js';
-import { mapBrick } from './voxel-art.js';
+import { mapBrick, trophyArt } from './voxel-art.js';
 import { level } from '../game/level.js';
 import { renderProfile } from './profile.js';
 import { renderContact, renderInterests } from './contact-interests.js';
@@ -96,7 +96,7 @@ export class Menus {
     this.actions = actions;
     this.root = document.querySelector('#menu');
   }
-  page(tag, title, color = '#419df4', subtitle = '') {
+  page(tag, title, color = '#419df4', subtitle = '', drawArt = mapBrick) {
     const body = element('div', '', 'menu-body');
     body.style.setProperty('--accent', color);
     const heading = element('h2', title);
@@ -106,7 +106,7 @@ export class Menus {
     const head = element('header', '', 'menu-head');
     const art = element('canvas');
     art.setAttribute('aria-hidden', 'true');
-    mapBrick(art, color);
+    drawArt(art, color);
     if (tag) head.append(element('p', tag, 'menu-tag'));
     head.append(heading, art);
     if (subtitle) head.append(element('p', subtitle));
@@ -115,13 +115,50 @@ export class Menus {
     this.root.scrollTop = 0;
     heading.focus({ preventScroll: true });
   }
+  victory(state, coinTotal, sectionTotal) {
+    this.page('', 'Congratulations!', level.reward.color, 'You have successfully completed VoxelFolio!', trophyArt);
+    const body = this.content.parentElement;
+    body.classList.add('victory-screen');
+    const confetti = element('div', '', 'victory-confetti');
+    confetti.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 28; i++) {
+      const piece = element('i');
+      piece.style.left = ((i * 37) % 100) + '%';
+      piece.style.animationDelay = ((i * 13) % 23) / 18 + 's';
+      confetti.append(piece);
+    }
+    body.querySelector('.menu-head').prepend(confetti);
+
+    const stats = element('dl', '', 'victory-stats');
+    for (const [label, symbol, count, total] of [
+      ['Coins collected', 'coin', state.collected.size, coinTotal],
+      ['Checkpoints discovered', 'flag', state.discovered.size, sectionTotal],
+    ]) {
+      const stat = element('div');
+      const name = element('dt');
+      name.append(icon(symbol), label);
+      stat.append(name, element('dd', count + ' / ' + total));
+      stats.append(stat);
+    }
+    this.content.append(stats, element('p', 'Thank you for exploring my portfolio!'));
+    const github = element('a', '', 'secondary');
+    github.href = data.githubProfileUrl;
+    github.target = '_blank';
+    github.rel = 'noopener noreferrer';
+    github.append(icon('github'), 'Visit My GitHub');
+    this.buttons.append(
+      button('Play Again', this.actions.start, true),
+      button('Return to Home', this.actions.home),
+      github
+    );
+  }
   help() {
     this.page('Game controls', 'How to play');
     const list = element('dl', '', 'control-list');
     for (const [keys, text] of [
       ['A / D', 'Move left or right'],
       ['Space', 'Jump across gaps'],
-      ['E', 'Open the section on your platform'],
+      ['E', 'Open a portfolio section or finish near the golden flag'],
       ['Esc', 'Pause or resume'],
     ]) {
       const dt = element('dt');

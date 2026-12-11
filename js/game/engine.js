@@ -49,6 +49,16 @@ export class Engine {
     cancelAnimationFrame(this.frameId);
     this.input.clear();
   }
+  get interactionTarget() {
+    const floor = this.player.floor;
+    if (this.layout.platforms.includes(floor)) return floor;
+    if (
+      !floor || floor !== this.layout.reward || this.state.finished ||
+      this.state.discovered.size !== this.layout.platforms.length
+    ) return null;
+    const distance = Math.abs(this.player.x + this.player.w / 2 - (floor.x + floor.w / 2));
+    return distance <= floor.interactionRange ? floor : null;
+  }
   update(dt) {
     this.time += dt;
     if (this.layout?.reward && this.state.discovered.size === this.layout.platforms.length &&
@@ -56,10 +66,6 @@ export class Engine {
     const airborne = !this.player.floor && this.player.vy > 80;
     if (this.player.update(this.input, this.solids, dt)) this.notify('jump');
     if (airborne && this.player.floor) this.notify('land', this.player);
-    if (this.player.floor?.id === 'reward' && !this.state.finished) {
-      this.state.finished = true;
-      this.notify('finish', this.player.floor);
-    }
     updatePickups(this.player, this.coins, this.state, this.notify);
     if (this.player.y > this.lowestFloor + tuning.fallDistance) {
       this.player.place(this.state.checkpoint);

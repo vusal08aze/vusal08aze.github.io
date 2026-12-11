@@ -182,3 +182,35 @@ export function mapBrick(canvas, color) {
   const c = canvas.getContext('2d');
   place(c, 71, 66, 1.5, () => brick(c, 0, 0, 0, 67, 51, 24, color, 3, 2));
 }
+
+export function trophyArt(canvas) {
+  canvas.width = 440;
+  canvas.height = 300;
+  const c = canvas.getContext('2d');
+  place(c, 221, 255, 2.45, () => {
+    block(c, -20, -11, 0, 40, 22, 7, '#384859');
+    block(c, -19, -10, 7, 38, 20, 3, '#edac24');
+    block(c, -12, -8, 10, 24, 16, 5, '#db8c18');
+    block(c, -5, -4, 15, 10, 8, 15, '#ffbf30');
+    // The handles step down into the cup, leaving their centers open.
+    for (const side of [-1, 1]) {
+      const outer = side < 0 ? -46 : 41;
+      const inner = side < 0 ? -46 : 20;
+      block(c, inner, -3, 73, 26, 6, 5, '#ffd34c');
+      block(c, outer, -3, 57, 5, 6, 16, '#f3ac25');
+      block(c, inner + (side < 0 ? 4 : 0), -3, 51, 22, 6, 6, '#ed9e19');
+    }
+    block(c, -10, -6, 29, 20, 12, 7, '#f5a21c');
+    block(c, -17, -9, 36, 34, 18, 9, '#ffc236');
+    block(c, -24, -12, 45, 48, 24, 28, '#ffbf2f');
+    block(c, -27, -14, 73, 54, 28, 6, '#ffdc5b');
+    face(c, [
+      project(-22, -10, 79), project(22, -10, 79),
+      project(22, 10, 79), project(-22, 10, 79),
+    ], '#bf8117');
+    const [x, y] = project(0, 12, 60);
+    sparkle(c, x, y, 8, '#fff6ae');
+    sparkle(c, -58, -83, 5, '#fffbe2');
+    sparkle(c, 60, -49, 4, '#fffbe2');
+  });
+}
