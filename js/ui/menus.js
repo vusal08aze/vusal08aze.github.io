@@ -192,9 +192,15 @@ export class Menus {
       button('Return to home', this.actions.home)
     );
   }
+  portfolioArea(title) {
+    this.content.classList.add('portfolio-area');
+    this.content.setAttribute('role', 'region');
+    this.content.setAttribute('aria-label', title + ' content');
+    this.content.tabIndex = 0;
+  }
   section(p) {
     this.page('', p.title, p.color);
-    this.content.classList.add('portfolio-area');
+    this.portfolioArea(p.title);
     switch (p.id) {
       case 'about': {
         renderProfile(this.content, data);
@@ -239,7 +245,7 @@ export class Menus {
       level.platforms.find((p) => p.id === 'projects').color,
       project.subtitle
     );
-    this.content.classList.add('portfolio-area');
+    this.portfolioArea(project.title);
     if (project.videoUrl) {
       renderVideoProject(this.content, project);
     } else {

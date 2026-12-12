@@ -2,11 +2,12 @@
 
 This editorial checklist is separate from the website. Add only material approved for publication.
 
-- [ ] Home portrait and optional introduction
-- [ ] Biography, education, qualifications, skills, achievements and activities
-- [ ] CV or résumé document
-- [ ] Descriptions, individual contributions and captioned images for each of the three projects
-- [ ] Public contact details, email, GitHub URLs and social links
-- [ ] Personal interests and photographs with meaningful alt text
-- [ ] Verify each supplied asset and link on a case-sensitive static host
+- [x] Home portrait and introduction
+- [x] Biography, education, skills, achievement and languages
+- [x] Three project descriptions, individual contributions, cover images and video links
+- [x] Public contact details, university email, GitHub URLs and Instagram link
+- [x] Seven personal interests
+- [x] Check the exact filename case of local assets and verify project and contact link destinations
+- [ ] Add qualifications, activities or a CV if supplied
+- [ ] Add certificate or personal photographs with meaningful alt text if supplied
 - [ ] Keep original conversation records and academic submission materials outside the published site

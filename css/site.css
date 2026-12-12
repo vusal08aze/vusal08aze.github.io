@@ -1070,6 +1070,7 @@ footer a svg:last-child {
     padding: 22px clamp(16px, 3vw, 36px);
   }
 }
+.portfolio-area:focus-visible { outline: 3px solid #073f93; outline-offset: -4px; }
 .victory-screen {
   width: min(100%, 700px);
   text-align: center;
